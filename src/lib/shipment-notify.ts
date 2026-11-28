@@ -1031,6 +1031,7 @@ export async function listShipmentBoard(opts: { state?: ShipmentBoardState; date
     state: ShipmentBoardState;
     state_at_vn: string | null;
     last_update_vn: string | null;
+    so_ngay_chua_cap_nhat: number | null;
     lot: string | null;
     current_status: string | null;
   }[] = [];
@@ -1060,7 +1061,12 @@ export async function listShipmentBoard(opts: { state?: ShipmentBoardState; date
       } else if (isOut) {
         state = "out_for_delivery";
         at = latestCarrierDateTime(o, OUT_FOR_DELIVERY_RE) ?? lastUpdate;
-      } else if (status === "last_mile" || (o.trackingCode.length > 0 && o.carrier.length > 0)) {
+      } else if (
+        status === "last_mile" ||
+        events.some((ev) => HANDED_OVER_EVENT_RE.test(ev.title ?? "")) ||
+        HANDED_OVER_EVENT_RE.test(row.current_status ?? "")
+      ) {
+        // Chỉ tính "chặng cuối" khi đã thật sự bàn giao hãng nội địa (không dựa vào mã chặng cuối gán sẵn lúc tạo đơn)
         state = "last_mile";
         at = extractLatestMatchingDateTime(o.kango, HANDED_OVER_EVENT_RE) ?? lastUpdate;
       } else if (o.isCustomsReleased) {
@@ -1078,6 +1084,7 @@ export async function listShipmentBoard(opts: { state?: ShipmentBoardState; date
       state,
       state_at_vn: at ? at.slice(0, 16) : null,
       last_update_vn: lastUpdate ? lastUpdate.slice(0, 16) : null,
+      so_ngay_chua_cap_nhat: latestAny ? Math.floor((now.getTime() - latestAny.time.epochMs) / DAY_MS) : null,
       lot: o.lotDate,
       current_status: row.current_status,
     });
