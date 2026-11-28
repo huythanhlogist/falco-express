@@ -1007,3 +1007,86 @@ export async function listOrdersByLot(lotDate: string): Promise<{
   orders.sort((a, b) => a.falco_code.localeCompare(b.falco_code));
   return { lot: lotDate, total: orders.length, cleared: orders.filter((o) => o.customs_cleared).length, orders };
 }
+
+export type ShipmentBoardState =
+  | "delivered"
+  | "out_for_delivery"
+  | "pickup_ready"
+  | "last_mile"
+  | "customs_released"
+  | "in_transit"
+  | "returned";
+
+/**
+ * Bảng trạng thái vận chuyển (đơn 60 ngày gần nhất) cho trợ lý hỏi đáp: mỗi đơn 1 trạng thái
+ * hiện tại + thời điểm (giờ VN) xảy ra trạng thái đó. Cùng cách tính với tin thông báo Zalo. Chỉ đọc.
+ */
+export async function listShipmentBoard(opts: { state?: ShipmentBoardState; date?: string; now?: Date } = {}) {
+  const now = opts.now ?? new Date();
+  const rows = await queryTrackedOrdersLast60Days(now);
+  const items: {
+    falco_code: string;
+    recipient_name: string | null;
+    destination: string | null;
+    state: ShipmentBoardState;
+    state_at_vn: string | null;
+    last_update_vn: string | null;
+    lot: string | null;
+    current_status: string | null;
+  }[] = [];
+  for (const row of rows) {
+    const o = enrichOrderRow(row);
+    const status = row.shipment_status;
+    const events = o.kango?.trackings ?? [];
+    const latestAny = latestCarrierEvent(o, /./);
+    const lastUpdate = latestAny ? epochMsToVnDateTime(latestAny.time.epochMs) : null;
+    let state: ShipmentBoardState;
+    let at: string | null = null;
+    if (status === "returned") {
+      state = "returned";
+      at = lastUpdate;
+    } else if (status === "delivered") {
+      state = "delivered";
+      const t = deliveredTimeOf(o);
+      at = t ? epochMsToVnDateTime(t.epochMs) : lastUpdate;
+    } else {
+      const pickupEv = latestCarrierEvent(o, PICKUP_READY_RE) ?? latestCarrierEvent(o, PICKUP_REDIRECT_RE);
+      const isOut =
+        events.some((ev) => OUT_FOR_DELIVERY_RE.test(ev.title ?? "")) ||
+        OUT_FOR_DELIVERY_RE.test(row.current_status ?? "");
+      if (pickupEv) {
+        state = "pickup_ready";
+        at = epochMsToVnDateTime(pickupEv.time.epochMs);
+      } else if (isOut) {
+        state = "out_for_delivery";
+        at = latestCarrierDateTime(o, OUT_FOR_DELIVERY_RE) ?? lastUpdate;
+      } else if (status === "last_mile" || (o.trackingCode.length > 0 && o.carrier.length > 0)) {
+        state = "last_mile";
+        at = extractLatestMatchingDateTime(o.kango, HANDED_OVER_EVENT_RE) ?? lastUpdate;
+      } else if (o.isCustomsReleased) {
+        state = "customs_released";
+        at = extractLatestMatchingDateTime(o.kango, CUSTOMS_RELEASED_EVENT_RE) ?? lastUpdate;
+      } else {
+        state = "in_transit";
+        at = lastUpdate;
+      }
+    }
+    items.push({
+      falco_code: row.falco_code,
+      recipient_name: row.recipient_name,
+      destination: row.destination,
+      state,
+      state_at_vn: at ? at.slice(0, 16) : null,
+      last_update_vn: lastUpdate ? lastUpdate.slice(0, 16) : null,
+      lot: o.lotDate,
+      current_status: row.current_status,
+    });
+  }
+  const counts: Record<string, number> = {};
+  for (const it of items) counts[it.state] = (counts[it.state] ?? 0) + 1;
+  let list = items;
+  if (opts.state) list = list.filter((it) => it.state === opts.state);
+  if (opts.date) list = list.filter((it) => (it.state_at_vn ?? "").startsWith(opts.date as string));
+  list.sort((a, b) => (b.state_at_vn ?? "").localeCompare(a.state_at_vn ?? ""));
+  return { tong_60_ngay: items.length, theo_trang_thai: counts, so_ket_qua: list.length, don: list.slice(0, 60) };
+}

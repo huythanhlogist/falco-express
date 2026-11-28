@@ -53,6 +53,7 @@ const MUSE_READ_ROUTES: RegExp[] = [
   /^\/api\/admin\/orders$/,
   /^\/api\/admin\/orders\/\d+$/,
   /^\/api\/admin\/orders\/lot$/,
+  /^\/api\/admin\/orders\/shipments$/,
   /^\/api\/admin\/ctv$/,
   /^\/api\/admin\/ctv\/payables$/,
   /^\/api\/admin\/ctv\/collections$/,
