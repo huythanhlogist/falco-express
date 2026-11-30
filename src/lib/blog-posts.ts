@@ -785,6 +785,93 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: "can-nang-quy-doi-gui-hang-di-chau-au-anh",
+    title:
+      "Cân nặng quy đổi (thể tích) là gì? Vì sao thùng nhẹ vẫn bị tính phí cao khi gửi hàng đi châu Âu, Anh",
+    metaTitle: "Cân nặng quy đổi khi gửi hàng quốc tế | Falco Express",
+    metaDescription:
+      "Thùng nhẹ nhưng cồng kềnh vẫn có thể bị tính cước cao hơn cân thực tế, vì ngành chuyển phát nhanh quốc tế tính phí theo cân nặng quy đổi theo thể tích. Cách tính, ví dụ cụ thể và mẹo đóng gói tiết kiệm chi phí khi gửi hàng đi châu Âu, Anh.",
+    excerpt:
+      "Thùng nhẹ nhưng cồng kềnh vẫn có thể bị tính cước cao hơn cân nặng thực tế — do cách tính \"cân nặng quy đổi\" theo thể tích mà hầu hết hãng chuyển phát nhanh quốc tế đều áp dụng. Cách tính, ví dụ cụ thể và mẹo đóng gói để không trả thêm phí không cần thiết.",
+    publishedAt: "2026-11-30",
+    content: [
+      {
+        type: "p",
+        text: "Không ít người thắc mắc: thùng hàng chỉ nặng vài cân, vậy sao báo giá gửi đi châu Âu, Anh vẫn cao hơn tưởng tượng? Phần lớn trường hợp, lý do không nằm ở cân thực tế trên bàn cân, mà ở cách ngành chuyển phát nhanh quốc tế tính phí: dựa trên \"cân nặng tính cước\" — con số có thể lớn hơn nhiều so với cân nặng thật của kiện hàng.",
+      },
+      {
+        type: "h2",
+        text: "Phí gửi hàng quốc tế tính theo \"cân nặng tính cước\", không chỉ cân thực tế",
+      },
+      {
+        type: "p",
+        text: "Hầu hết các hãng chuyển phát nhanh quốc tế (DHL, FedEx, UPS...) đều tính phí dựa trên cân nặng tính cước (chargeable weight) — là cân nặng LỚN HƠN giữa hai con số: cân nặng thực tế (đặt lên cân) và cân nặng quy đổi theo thể tích (volumetric/dimensional weight, tính từ kích thước dài-rộng-cao của kiện hàng). Đây là thông lệ chung của ngành, áp dụng cho hàng chuyển phát nhanh quốc tế nói chung, không riêng một hãng nào.",
+      },
+      {
+        type: "h2",
+        text: "Cân nặng quy đổi theo thể tích tính thế nào",
+      },
+      {
+        type: "p",
+        text: "Công thức chung: (Dài × Rộng × Cao, đo bằng cm) chia cho một hệ số quy đổi, ra kết quả tính bằng kg. Hệ số này khác nhau tuỳ hãng vận chuyển và loại dịch vụ. Theo trang hướng dẫn chính thức của FedEx, hệ số dùng cho hàng chuyển phát nhanh quốc tế là 5.000 (Dài × Rộng × Cao tính bằng cm, chia 5.000 ra kg). Với hàng vận chuyển lô lớn (forwarding) thay vì chuyển phát nhanh từng kiện, DHL Global Forwarding công bố hệ số riêng theo phương thức: đường hàng không chia 6.000, đường biển (LCL) chia 1.000, đường sắt chia 3.000.",
+      },
+      {
+        type: "note",
+        text: "Nguồn: trang hướng dẫn tính cân nặng theo kích thước của FedEx (fedex.com/vi-vn, hệ số 5.000 cho chuyển phát nhanh quốc tế) và trang trung tâm giảng dạy vận chuyển hàng hoá của DHL Global Forwarding (dhl.com/vn-vi, hệ số theo phương thức vận chuyển lô lớn). Hệ số quy đổi cụ thể có thể khác nhau tuỳ hãng vận chuyển thực tế và loại dịch vụ Falco Express sử dụng cho từng lô hàng — Falco sẽ nói rõ cách tính khi báo giá, không áp dụng hệ số cố định cho mọi trường hợp.",
+      },
+      {
+        type: "h2",
+        text: "Ví dụ minh hoạ dễ hình dung",
+      },
+      {
+        type: "p",
+        text: "Một thùng hàng kích thước 40 × 30 × 25cm, cân thực tế trên bàn cân là 3kg. Cân nặng quy đổi theo thể tích (dùng hệ số 5.000 làm ví dụ) = (40 × 30 × 25) ÷ 5.000 = 6kg. Vì 6kg lớn hơn 3kg, cước phí sẽ được tính theo 6kg chứ không phải 3kg — dù thùng hàng thực tế chỉ nặng một nửa con số đó.",
+      },
+      {
+        type: "note",
+        text: "Đây là ví dụ minh hoạ cách tính chung của ngành để dễ hình dung, không phải cách tính hay báo giá thực tế của Falco Express cho một lô hàng cụ thể. Giá và cách tính áp dụng còn tuỳ tuyến, loại hàng và dịch vụ vận chuyển — liên hệ Falco để được báo giá chính xác cho kiện hàng của bạn.",
+      },
+      {
+        type: "h2",
+        text: "Loại hàng nào dễ bị tính cước theo cân nặng quy đổi hơn cân thực tế",
+      },
+      {
+        type: "list",
+        items: [
+          "Quần áo, chăn ga gối, đồ bông phồng to nhưng nhẹ",
+          "Đồ chơi nhồi bông, đồ nhựa cồng kềnh, vật dụng rỗng bên trong",
+          "Đồ gia dụng như nồi cơm điện, máy xay, máy ép — Falco đã có bài viết riêng hướng dẫn đóng gói và lưu ý về thuế cho nhóm hàng này",
+          "Hộp đóng gói to hơn nhiều so với hàng thực tế bên trong, còn nhiều khoảng trống",
+        ],
+      },
+      {
+        type: "h2",
+        text: "Mẹo đóng gói để giảm cân nặng quy đổi, tiết kiệm chi phí",
+      },
+      {
+        type: "list",
+        items: [
+          "Dùng túi hút chân không cho quần áo, chăn, gối để giảm thể tích đáng kể trước khi đóng hộp",
+          "Chọn hộp sát với kích thước hàng thực tế, tránh hộp thừa quá nhiều khoảng trống rỗng",
+          "Tháo rời các phần có thể tháo được (chân, tay cầm, phụ kiện rời) để xếp gọn hơn",
+          "Vẫn cần đệm lót đủ để bảo vệ hàng dễ vỡ — không nên bỏ hoàn toàn vật liệu chống sốc chỉ để giảm kích thước, tránh hỏng hàng trên đường đi",
+        ],
+      },
+      {
+        type: "h2",
+        text: "Falco Express báo giá dựa trên cân nặng tính cước ra sao",
+      },
+      {
+        type: "p",
+        text: "Falco Express tính cước theo cân nặng tính cước — lấy số lớn hơn giữa cân thực tế và cân nặng quy đổi theo thể tích — đúng theo thông lệ chung của ngành, không áp thêm phụ phí ẩn ngoài cách tính này. Gửi trước kích thước và cân nặng ước tính của kiện hàng qua Zalo hoặc hotline để được báo giá chính xác trước khi đóng gói, tránh bất ngờ khi nhận báo giá.",
+      },
+      {
+        type: "note",
+        text: "Thông tin trong bài mang tính tham khảo chung về cách tính phổ biến của ngành chuyển phát nhanh quốc tế, không phải bảng giá hay cam kết cụ thể của Falco Express. Nhắn Zalo hoặc gọi hotline Falco Express để được tư vấn đóng gói và báo giá chính xác cho lô hàng của bạn.",
+      },
+    ],
+  },
 ];
 
 export function getBlogPost(slug: string) {
