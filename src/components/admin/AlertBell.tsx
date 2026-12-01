@@ -14,7 +14,7 @@ type AlertsResponse = {
 };
 
 /**
- * Chuông cảnh báo đơn "Cần chú ý" (kẹt hải quan > 2 ngày, không cập nhật > 3 ngày,
+ * Chuông cảnh báo đơn "Cần chú ý" (bay > 7 ngày chưa tới hải quan, kẹt hải quan > 3 ngày, không cập nhật > 3 ngày,
  * giao thất bại / hoàn trả). Không nhận props để dễ gắn vào mọi vị trí trong khu quản trị.
  */
 export default function AlertBell() {

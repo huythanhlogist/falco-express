@@ -49,7 +49,7 @@ Thêm (hoặc gộp vào) mục `mcpServers`:
 ```
 
 **Dùng đường dẫn tuyệt đối** cho `args` (vd
-`/Users/huythaithanh/Claucode 1/mcp-kango-bill/server.js`). Khởi động lại
+`/Users/huythaithanh/Documents/Falco/01-Website/falco-web/mcp-kango-bill/server.js`). Khởi động lại
 Claude Desktop — vào phần cắm (plug icon) trong khung chat để xác nhận
 "falco-kango-bill" đã kết nối và tool `create_kango_bill` xuất hiện.
 

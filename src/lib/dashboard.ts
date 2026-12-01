@@ -1,7 +1,7 @@
 import { getPool } from "./db";
 import type { KangoTrackingResponse } from "./kango";
 import { resolveLastMile } from "./last-mile";
-import type { ShipmentStatus } from "./shipment-status";
+import { stageOfTitle, type ShipmentStatus } from "./shipment-status";
 import { vnDateString } from "./vn-date";
 import { loadAlertDismissals, statusKey } from "./alert-dismissals";
 
@@ -119,9 +119,11 @@ const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Ngưỡng cảnh báo đã chốt với chủ:
-// - Kẹt hải quan > 2 ngày (> 48 giờ)
-// - Không có cập nhật tracking > 3 ngày (> 72 giờ)
-const CUSTOMS_STUCK_MS = 2 * DAY_MS;
+// - Đang bay > 7 ngày (tính từ lúc cất cánh) mà chưa tới bước thông quan nước đến
+// - Đang thông quan nước đến > 3 ngày (tính từ lúc hạ cánh / vào hải quan đến) mà chưa thông quan xong
+// - Không có cập nhật tracking > 3 ngày (> 72 giờ) — không áp cho đơn đang bay / đang thông quan
+const FLIGHT_SLOW_MS = 7 * DAY_MS;
+const CUSTOMS_STUCK_MS = 3 * DAY_MS;
 const STALE_TRACKING_MS = 3 * DAY_MS;
 
 // Cửa sổ vận hành cho cảnh báo & đơn đang xử lý (90 ngày để bao phủ cả tuyến đường biển,
@@ -138,7 +140,6 @@ const NEGATIVE_DELIVERED_RE = /\bnot\b.{0,40}\bdelivered\b|could not be delivere
 const DELIVERED_EVENT_RE = /\bdelivered\b|picked up|pick-up was successful|hoàn thành|đã giao/i;
 const FAILURE_EVENT_RE =
   /could not be delivered|\bnot\b.{0,40}\bdelivered\b|delivery (attempt(ed)?|failed|unsuccessful)|failed delivery|undeliverable|refused by recipient|incorrect address|address issue|insufficient address|\bexception\b|giao thất bại|không giao được|đơn đã hủy/i;
-const CUSTOMS_EVENT_RE = /destination customs|arrived destination airport|\bcustoms\b|thông quan|hải quan/i;
 export const OUT_FOR_DELIVERY_RE = /out for delivery|with you today|delivery vehicle|đang giao hàng|đang phát/i;
 const PICKUP_POINT_RE =
   /packstation|parcel ?shop|paketshop|pickup shop|available for pick-?up|ready for (?:pick-?up|collection)|retail outlet|filiale|pick.?up point|chờ nhận/i;
@@ -576,31 +577,27 @@ function getLatestEvent(kango: KangoTrackingResponse | null): {
   return { title: bestTitle, time: bestTime };
 }
 
-function getCustomsEntryEpochMs(
+/**
+ * Mốc bắt đầu bay (sự kiện stage 2 sớm nhất: departed/transit) và mốc vào thông quan nước đến
+ * (stage 3 sớm nhất: arrived destination airport / destination customs). Không tính hải quan Việt Nam.
+ */
+function getFlightCustomsEpochMs(
   kango: KangoTrackingResponse | null,
-  fallbackOrderDate: string | null,
-  fetchedAtMs: number | null
-): number | null {
-  const events = kango?.trackings ?? [];
-  let earliestCustoms: number | null = null;
-  let latestAny: number | null = null;
-
-  for (const ev of events) {
+  fallbackOrderDate: string | null
+): { flightSinceMs: number | null; customsSinceMs: number | null } {
+  let flightSinceMs: number | null = null;
+  let customsSinceMs: number | null = null;
+  for (const ev of kango?.trackings ?? []) {
     const parsed = parseTrackingEventTime(ev.time);
     if (!parsed) continue;
-    if (latestAny === null || parsed.epochMs > latestAny) latestAny = parsed.epochMs;
-    if (CUSTOMS_EVENT_RE.test(ev.title ?? "")) {
-      if (earliestCustoms === null || parsed.epochMs < earliestCustoms) {
-        earliestCustoms = parsed.epochMs;
-      }
-    }
+    const st = stageOfTitle(ev.title ?? "");
+    if (st === 2 && (flightSinceMs === null || parsed.epochMs < flightSinceMs)) flightSinceMs = parsed.epochMs;
+    if (st === 3 && (customsSinceMs === null || parsed.epochMs < customsSinceMs)) customsSinceMs = parsed.epochMs;
   }
-
-  if (earliestCustoms !== null) return earliestCustoms;
-  if (latestAny !== null) return latestAny;
-  if (fallbackOrderDate) return vnMidnightEpochMs(fallbackOrderDate) + 12 * 3600_000;
-  if (fetchedAtMs && fetchedAtMs > 0) return fetchedAtMs;
-  return null;
+  if (flightSinceMs === null && fallbackOrderDate) {
+    flightSinceMs = vnMidnightEpochMs(fallbackOrderDate) + 12 * 3600_000;
+  }
+  return { flightSinceMs, customsSinceMs };
 }
 
 function resolveUpcomingBadge(kango: KangoTrackingResponse | null, currentStatus: string | null): string {
@@ -682,10 +679,13 @@ function evaluateActiveRows(
       continue;
     }
 
-    if (status === "customs_processing" || status === "customs") {
-      const customsSinceMs = getCustomsEntryEpochMs(kango, row.order_date, fetchedAtMs);
-      if (customsSinceMs !== null && nowMs - customsSinceMs > CUSTOMS_STUCK_MS) {
-        const days = Math.floor((nowMs - customsSinceMs) / DAY_MS);
+    // Đang bay / đang thông quan nước đến: chỉ cảnh báo theo ngưỡng bay 7 ngày, thông quan 3 ngày
+    if (status === "exported" || status === "in_transit" || status === "customs_processing" || status === "customs") {
+      const { flightSinceMs, customsSinceMs } = getFlightCustomsEpochMs(kango, row.order_date);
+      const sinceMs = customsSinceMs ?? flightSinceMs;
+      const limitMs = customsSinceMs !== null ? CUSTOMS_STUCK_MS : FLIGHT_SLOW_MS;
+      if (sinceMs !== null && nowMs - sinceMs > limitMs) {
+        const days = Math.floor((nowMs - sinceMs) / DAY_MS);
         customsStuckCount++;
         attentionItems.push({
           id: row.id,
@@ -695,14 +695,14 @@ function evaluateActiveRows(
           ctvName: row.ctv_full_name,
           country: meta.country,
           carrier: meta.carrier,
-          badge: days > 2 ? `Kẹt hải quan ${days} ngày` : "Kẹt hải quan >2 ngày",
+          badge: customsSinceMs !== null ? `Kẹt hải quan ${days} ngày` : `Bay ${days} ngày chưa tới hải quan`,
           reason: "customs_stuck",
           shipmentStatus: status,
-          sortAt: customsSinceMs, // kẹt lâu nhất đứng trước
+          sortAt: sinceMs, // kẹt lâu nhất đứng trước
           priority: 2,
         });
-        continue;
       }
+      continue;
     }
 
     if (status !== "delivered") {

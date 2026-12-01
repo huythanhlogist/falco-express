@@ -47,7 +47,7 @@ export function isFinalShipmentStatus(status: ShipmentStatus): boolean {
 
 // Mốc (1-5) của một sự kiện Kango theo nội dung tiêu đề; 0 = không nhận ra.
 // Từ vựng lấy từ lịch sử thật của các đơn (Kango + hãng chặng cuối DHL/DPD/UPS).
-function stageOfTitle(title: string): number {
+export function stageOfTitle(title: string): number {
   const s = title.toLowerCase().trim();
 
   // Thông quan đến (4: đã thông quan, 3: đang thông quan / vừa hạ cánh)

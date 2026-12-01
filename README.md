@@ -597,6 +597,25 @@ của job (dòng `HTTP/2 202` là thành công, `401` là sai secret).
 Route trả 202 ngay và chạy nền (tối đa ~20 phút, gọi tuần tự từng đơn). Thêm
 `?wait=1` để chạy xong mới trả kết quả (dùng khi chạy tay/backfill lần đầu).
 
+## Tracking chặng cuối DHL (cron mỗi giờ)
+
+App "Admin Falco Express" trên developer.dhl.com (API: Shipment Tracking – Unified, prod-eu,
+miễn phí 250 lượt/ngày, ~1 lượt/5s). Code: `src/lib/dhl-tracking.ts` (gọi API),
+`src/lib/last-mile-sync.ts` (lấy mã DHL từ cache Kango → ghi bảng `order_last_mile_tracking`),
+route `POST /api/cron/refresh-last-mile` (bảo vệ bằng `CRON_SECRET`, mặc định 10 lượt/phiên, trần 50).
+
+1. Biến môi trường `DHL_API_KEY` = "API Key" trên trang app DHL (API Secret không dùng).
+   Đặt ở `.env.local` và Hostinger → Redeploy.
+2. Tạo bảng 1 lần (chạy lại an toàn): `npx tsx scripts/setup-last-mile-tracking-table.ts`.
+3. Thử key: `npx tsx scripts/test-dhl-tracking.ts <mã_DHL>`.
+4. hPanel → Công việc định kỳ, mỗi giờ (`15 * * * *`; 24 × 10 = 240 < 250 lượt/ngày):
+
+```bash
+curl -s -i -X POST -H "x-cron-secret: $(grep '^CRON_SECRET=' /home/<user>/domains/falcoexpress.com/hbuilds/config/.env | cut -d= -f2- | tr -d "\"'\r")" "https://falcoexpress.com/api/cron/refresh-last-mile?background=1"
+```
+
+`202` = đã chạy nền, `409` = lượt trước chưa xong, `401` = sai secret. Gặp 429 thì lượt đó dừng.
+
 ## Build production
 
 ```bash

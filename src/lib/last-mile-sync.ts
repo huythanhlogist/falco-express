@@ -121,7 +121,8 @@ async function listCandidateTrackingRows(sinceDate: string): Promise<CandidateOr
        AND COALESCE(o.received_date, DATE(o.created_at)) >= ?
        AND tc.payload IS NOT NULL
        AND (
-         tc.shipment_status NOT IN ('delivered', 'returned')
+         -- Chỉ gọi DHL sau khi đã thông quan / nối chặng cuối (trước đó DHL chưa có gì, tốn lượt)
+         tc.shipment_status IN ('customs_released', 'last_mile')
          OR (
            tc.shipment_status = 'delivered'
            AND (

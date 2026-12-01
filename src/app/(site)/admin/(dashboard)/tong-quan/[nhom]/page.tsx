@@ -17,7 +17,7 @@ type GroupKey = keyof typeof GROUPS;
 
 const REASON_LABEL = {
   failed_or_returned: "Giao thất bại / hoàn trả",
-  customs_stuck: "Kẹt hải quan > 2 ngày",
+  customs_stuck: "Bay > 7 ngày / kẹt hải quan > 3 ngày",
   no_update: "Không có cập nhật > 3 ngày",
 } as const;
 
