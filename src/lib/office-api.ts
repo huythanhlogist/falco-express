@@ -319,3 +319,104 @@ export type KpiResponse = StaleMeta & {
   totals: { today: KpiBucket; week: KpiBucket };
   sales: { name: string; code: string; today: KpiBucket; week: KpiBucket; days: (KpiBucket & { day: string })[] }[];
 };
+
+export type TrafficLight = "green" | "yellow" | "red";
+
+export type FbGroupStatus = "can_vao" | "da_vao" | "cong_khai" | "bo";
+
+export type FbGroupItem = {
+  id: number;
+  name: string;
+  url: string;
+  niche: string;
+  sale: string;
+  privacy: "cong_khai" | "kin" | "chua_ro";
+  members: string;
+  quality: "tot" | "vua" | "rac" | "chua_doc";
+  leads: number;
+  status: FbGroupStatus;
+  joined_videomuse: boolean;
+  joined_musehuythanh: boolean;
+  note: string;
+};
+
+export type DashboardMachine = {
+  bot: string;
+  account: string;
+  online: boolean;
+  lastSeen: string | null;
+  doneToday: number;
+  failedToday: number;
+  status: TrafficLight;
+};
+
+export type DashboardSale = {
+  code: string;
+  name: string;
+  area: string;
+  niche: string;
+  role: string;
+  status: TrafficLight;
+  statusReason: string;
+  runsToday: number;
+  leadsToday: number;
+  passRate10: number;
+  doing: string;
+  doingSince: string | null;
+  spark7: { day: string; runs: number; leads: number }[];
+};
+
+export type DashboardScout = {
+  name: string;
+  runsToday: number;
+  sourcesAddedToday: number;
+  status: TrafficLight;
+  doing: string;
+};
+
+export type DashboardFunnelBucket = {
+  candidates: number;
+  passed: number;
+  approved: number;
+  sent: number;
+  replied: number;
+  quoted: number;
+  won: number;
+  wonKg: number;
+};
+
+export type DashboardTodoItem = {
+  kind: "approve_leads" | "fix_machine" | "join_group" | "error";
+  text: string;
+  link: string;
+};
+
+export type DashboardResponse = StaleMeta & {
+  ok?: boolean;
+  generatedAt: string;
+  target: { leadsPerDay: number };
+  health: {
+    status: TrafficLight;
+    runsToday: number;
+    leadsToday: number;
+    candidatesToday: number;
+    machines: DashboardMachine[];
+    headline: string;
+  };
+  org: {
+    sales: DashboardSale[];
+    scout: DashboardScout;
+  };
+  funnel: {
+    today: DashboardFunnelBucket;
+    week: DashboardFunnelBucket;
+    bottleneck: { stage: string; count: number; olderThanDays: number } | null;
+  };
+  strategy: {
+    budget: { window: number; H_D: number; X: number; E: number; R: number; status: TrafficLight };
+    sourceMix: { facebook: number; other: number; status: TrafficLight };
+    sources: { fbGroups: number; producing: number; addedToday: number };
+  };
+  todo: DashboardTodoItem[];
+  groups: FbGroupItem[];
+};

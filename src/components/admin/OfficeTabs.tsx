@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import OfficeScene from "@/components/admin/OfficeScene";
+import OfficeDashboard from "@/components/admin/OfficeDashboard";
 import OfficeLeadsPanel from "@/components/admin/OfficeLeadsPanel";
 import OfficeQueuePanel from "@/components/admin/OfficeQueuePanel";
 import OfficeNotesPanel from "@/components/admin/OfficeNotesPanel";
@@ -15,7 +15,7 @@ import type { OfficeLive } from "@/lib/office-agents";
 type Tab = "overview" | "leads" | "zalo" | "outreach" | "kpi" | "queue" | "knowledge" | "notes";
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: "overview", label: "Tổng quan" },
+  { id: "overview", label: "Bảng điều hành" },
   { id: "leads", label: "Lead chờ duyệt" },
   { id: "zalo", label: "Gửi Zalo" },
   { id: "outreach", label: "Thống kê gửi tin" },
@@ -150,7 +150,7 @@ export default function OfficeTabs() {
         </div>
       ) : null}
 
-      {tab === "overview" ? <OfficeScene /> : null}
+      {tab === "overview" ? <OfficeDashboard /> : null}
       {tab === "leads" ? <OfficeLeadsPanel /> : null}
       {tab === "zalo" ? <OfficeZaloPanel /> : null}
       {tab === "outreach" ? <OfficeOutreachPanel /> : null}

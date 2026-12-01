@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 // Chuyển yêu cầu từ trang admin tới webhook n8n tương ứng. Chỉ cho phép các
 // đường dẫn trong danh sách dưới đây; khóa n8n chỉ nằm ở biến môi trường server.
-const GET_PATHS = new Set(["status", "leads", "notes", "zalo", "knowledge", "outreach", "kpi"]);
+const GET_PATHS = new Set(["status", "leads", "notes", "zalo", "knowledge", "outreach", "kpi", "dashboard"]);
 const POST_PATHS = new Set([
   "lead-action",
   "task-action",
@@ -17,6 +17,7 @@ const POST_PATHS = new Set([
   "zalo-action",
   "zalo-send-now",
   "knowledge-action",
+  "fb-group",
 ]);
 
 const KEY_MISMATCH_ERROR =
@@ -33,6 +34,8 @@ const NOTE_ASSIGNEES = new Set(["muse", "claude", "huy"]);
 const NOTE_STATUSES = new Set(["mo", "dang_xu_ly", "da_xong"]);
 const KNOWLEDGE_KINDS = new Set(Object.keys(KNOWLEDGE_KIND_LABEL));
 const KNOWLEDGE_STATUSES = new Set(["de_xuat", "da_duyet", "loai"]);
+const FB_GROUP_JOIN_FIELDS = new Set(["joined_videomuse", "joined_musehuythanh"]);
+const FB_GROUP_STATUSES = new Set(["can_vao", "da_vao", "cong_khai", "bo"]);
 
 type ValidationResult =
   | { ok: true; payload: Record<string, unknown>; ownerOnly?: boolean; checkExistingChanDungId?: number }
@@ -286,6 +289,26 @@ function validatePostPayload(name: string, raw: unknown): ValidationResult {
       };
     }
     return { ok: false, error: "Thao tác kiến thức không hợp lệ" };
+  }
+
+  if (name === "fb-group") {
+    const id = asPositiveInt(raw.id);
+    if (!id) return { ok: false, error: "Mã nhóm Facebook không hợp lệ" };
+    const field = typeof raw.field === "string" ? raw.field : "";
+    if (FB_GROUP_JOIN_FIELDS.has(field)) {
+      if (typeof raw.value !== "boolean") {
+        return { ok: false, error: "Trạng thái tham gia nhóm không hợp lệ" };
+      }
+      return { ok: true, payload: { id, field, value: raw.value } };
+    }
+    if (field === "status") {
+      const value = typeof raw.value === "string" ? raw.value : "";
+      if (!FB_GROUP_STATUSES.has(value)) {
+        return { ok: false, error: "Trạng thái nhóm Facebook không hợp lệ" };
+      }
+      return { ok: true, payload: { id, field, value } };
+    }
+    return { ok: false, error: "Trường cập nhật nhóm Facebook không hợp lệ" };
   }
 
   return { ok: false, error: "Không hỗ trợ" };
