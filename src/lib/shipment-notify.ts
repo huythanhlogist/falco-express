@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import type mysql from "mysql2/promise";
 import {
   extractDeliveredTime,
+  FAILURE_EVENT_RE,
   getAttentionAlerts,
   OUT_FOR_DELIVERY_RE,
   parseKangoPayload,
@@ -17,7 +18,7 @@ import { correctCarrierLocalTime } from "./carrier-time";
 import { getPool } from "./db";
 import type { KangoTrackingResponse } from "./kango";
 import { resolveLastMile } from "./last-mile";
-import type { ShipmentStatus } from "./shipment-status";
+import { stageOfTitle, type ShipmentStatus } from "./shipment-status";
 
 // ---------- Kiểu dữ liệu công khai ----------
 
@@ -31,6 +32,20 @@ export type NotifyEventKind =
   | "alert_customs_stuck"
   | "alert_no_update"
   | "alert_failed";
+
+/**
+ * Kind lưu trong bảng. Tin được báo lại mỗi lần (xe giao lần 2, giao không thành lần 2…)
+ * thêm hậu tố ":n" (n ≥ 2) để không vướng UNIQUE(order_id, kind) — không cần đổi cấu trúc bảng.
+ */
+type StoredKind = NotifyEventKind | `${NotifyEventKind}:${number}`;
+
+function baseKind(k: StoredKind): NotifyEventKind {
+  return k.split(":")[0] as NotifyEventKind;
+}
+
+function attemptKind(base: NotifyEventKind, n: number): StoredKind {
+  return n <= 1 ? base : `${base}:${n}`;
+}
 
 export type NotifyMessage = {
   key: string;
@@ -64,11 +79,19 @@ const SQL_BATCH_SIZE = 500;
 /** Hàng nằm ở bưu cục/Packstation quá số ngày này mà khách chưa lấy → nhắc (DHL thường giữ ~7 ngày rồi hoàn). */
 const PICKUP_REMINDER_DAYS = 4;
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** Sự kiện cũ hơn số giờ này khi mới phát hiện → ghi nhận im lặng, không gửi. */
+const STALE_EVENT_HOURS = 72;
 
 const EXPORT_SCAN_LEAVE_RE = /export scan\s*&\s*leave our warehouse/i;
 const DEPARTED_RE = /\bdeparted\b/i;
 const CUSTOMS_RELEASED_EVENT_RE =
   /destination customs released|đã thông quan nước đến|customs cleared|thông quan thành công/i;
+/**
+ * Câu bàn giao TƯỜNG MINH — chỉ có ở luồng Kango tiếng Việt ("Đã giao cho hãng vận chuyển nội địa").
+ * Luồng DHL/DPD/UPS không có câu này: nối hãng = sự kiện đầu tiên của hãng sau thông quan
+ * (vd "processed in the parcel center", "arrived in the region of recipient") — tức
+ * shipment_status = "last_mile" do mapKangoStatus quy ra (stageOfTitle = 5).
+ */
 const HANDED_OVER_EVENT_RE =
   /giao cho hãng vận chuyển nội địa|handed\s+(?:over\s+)?to\s+(?:local\s+)?carrier/i;
 
@@ -179,7 +202,7 @@ type EnrichedOrder = {
 
 type CandidateEvent = {
   orderId: number;
-  kind: NotifyEventKind;
+  kind: StoredKind;
   lotDate: string | null;
   eventAt: string | null;
 };
@@ -187,7 +210,7 @@ type CandidateEvent = {
 type PendingEventRow = {
   id: number;
   order_id: number;
-  kind: NotifyEventKind;
+  kind: StoredKind;
   lot_date: string | null;
   event_at: string | null;
 };
@@ -391,6 +414,7 @@ type InternalScanOutput = ScanShipmentEventsResult & {
   trackedOrders: EnrichedOrder[];
   trackedByOrderId: Map<number, EnrichedOrder>;
   alertsByOrderId: Map<number, DashboardAlertItem>;
+  alertKindByOrderId: Map<number, StoredKind>;
 };
 
 async function queryTrackedOrdersLast60Days(now: Date): Promise<NotifyOrderRow[]> {
@@ -437,19 +461,168 @@ async function queryOrdersByIds(orderIds: number[]): Promise<NotifyOrderRow[]> {
   return results;
 }
 
-async function insertEventsIgnore(events: CandidateEvent[]): Promise<number> {
+/**
+ * Sự kiện xảy ra đã lâu mà giờ mới phát hiện (vd upload Excel đổi ngày nhận → đơn cũ lọt vào
+ * cửa sổ 60 ngày, hoặc đơn mới có cache tracking lần đầu) → ghi nhận nhưng KHÔNG gửi.
+ * Không áp cho cảnh báo và nhắc lấy hàng (vốn dĩ dựa trên mốc cũ).
+ */
+function isStaleEvent(e: CandidateEvent, now: Date): boolean {
+  const k = baseKind(e.kind);
+  if (ALERT_KINDS.has(k) || k === "pickup_reminder" || !e.eventAt) return false;
+  const cutoff = epochMsToVnDateTime(now.getTime() - STALE_EVENT_HOURS * 60 * 60 * 1000);
+  return e.eventAt < cutoff;
+}
+
+async function insertEventsIgnore(events: CandidateEvent[], now: Date): Promise<number> {
   if (events.length === 0) return 0;
   let inserted = 0;
   for (let i = 0; i < events.length; i += SQL_BATCH_SIZE) {
     const chunk = events.slice(i, i + SQL_BATCH_SIZE);
-    const values = chunk.map((e) => [e.orderId, e.kind, e.lotDate, e.eventAt]);
+    const values = chunk.map((e) => [
+      e.orderId,
+      e.kind,
+      e.lotDate,
+      e.eventAt,
+      isStaleEvent(e, now) ? new Date() : null,
+    ]);
     const [res] = await getPool().query<mysql.ResultSetHeader>(
-      "INSERT IGNORE INTO shipment_notify_events (order_id, kind, lot_date, event_at) VALUES ?",
+      "INSERT IGNORE INTO shipment_notify_events (order_id, kind, lot_date, event_at, notified_at) VALUES ?",
       [values]
     );
     inserted += res.affectedRows;
   }
   return inserted;
+}
+
+/**
+ * Các sự kiện 1 đơn đang thoả (theo trạng thái hiện tại trong cache tracking).
+ * Dùng chung cho lúc quét (INSERT IGNORE) và lúc kiểm lại sự kiện chờ gửi trước khi gửi.
+ */
+function detectOrderEvents(enriched: EnrichedOrder, now: Date): CandidateEvent[] {
+  const row = enriched.row;
+  const status = row.shipment_status;
+  const events = enriched.kango?.trackings ?? [];
+  const out: CandidateEvent[] = [];
+
+  // 1. Đã thông quan nước đến (kèm lot_date tính từ ngày rời kho VN)
+  if (enriched.isCustomsReleased) {
+    out.push({
+      orderId: row.id,
+      kind: "customs_released",
+      lotDate: enriched.lotDate,
+      eventAt: extractLatestMatchingDateTime(enriched.kango, CUSTOMS_RELEASED_EVENT_RE),
+    });
+  }
+
+  if (status !== "delivered" && status !== "returned") {
+    // 2. Đã nối hãng vận chuyển chặng cuối: CHỈ khi đã thật sự bàn giao hãng nội địa.
+    // Không dựa vào mã chặng cuối + tên hãng: Kango gán sẵn mã DHL/UPS ngay lúc tạo bill
+    // (đơn còn đang bay/thông quan) → từng báo nhầm "NỐI HÃNG VC" (02/12/2026).
+    if (isHandedOver(enriched)) {
+      out.push({
+        orderId: row.id,
+        kind: "handed_over",
+        lotDate: null,
+        eventAt: handoverDateTime(enriched),
+      });
+    }
+
+    // 3. Đang trên xe giao — mỗi ngày giao (lượt giao) báo 1 lần, giao lại thì báo lại
+    const ofdRuns = attemptRuns(enriched, (t) => OUT_FOR_DELIVERY_RE.test(t));
+    ofdRuns.forEach((at, i) => {
+      out.push({ orderId: row.id, kind: attemptKind("out_for_delivery", i + 1), lotDate: null, eventAt: at });
+    });
+    if (ofdRuns.length === 0 && OUT_FOR_DELIVERY_RE.test(row.current_status ?? "")) {
+      out.push({ orderId: row.id, kind: "out_for_delivery", lotDate: null, eventAt: null });
+    }
+
+    // 3b. DHL không giao được → chuyển ra bưu cục/Packstation chờ khách tự lấy
+    const pickupEv =
+      latestCarrierEvent(enriched, PICKUP_READY_RE) ?? latestCarrierEvent(enriched, PICKUP_REDIRECT_RE);
+    if (pickupEv) {
+      const at = epochMsToVnDateTime(pickupEv.time.epochMs);
+      out.push({ orderId: row.id, kind: "pickup_ready", lotDate: null, eventAt: at });
+      if (now.getTime() - pickupEv.time.epochMs > PICKUP_REMINDER_DAYS * DAY_MS) {
+        out.push({ orderId: row.id, kind: "pickup_reminder", lotDate: null, eventAt: at });
+      }
+    }
+  }
+
+  // 4. Đã giao hàng (event_at = giờ giao theo giờ VN)
+  if (status === "delivered") {
+    const deliveredTime = deliveredTimeOf(enriched);
+    out.push({
+      orderId: row.id,
+      kind: "delivered",
+      lotDate: null,
+      eventAt: deliveredTime ? epochMsToVnDateTime(deliveredTime.epochMs) : null,
+    });
+  }
+  return out;
+}
+
+/**
+ * Các lượt (mỗi ngày có sự kiện khớp = 1 lượt, theo ngày ghi của hãng), tăng dần.
+ * Trả về giờ VN của sự kiện muộn nhất trong mỗi lượt.
+ */
+function attemptRuns(o: EnrichedOrder, match: (title: string) => boolean): string[] {
+  const iso2 = countryIso2(o.row.destination);
+  const fetchedAtMs = o.row.fetched_at !== null ? Number(o.row.fetched_at) : null;
+  const byDay = new Map<string, number>();
+  for (const ev of o.kango?.trackings ?? []) {
+    if (!match(ev.title ?? "")) continue;
+    const day = (ev.time ?? "").slice(0, 10);
+    const t = correctCarrierLocalTime(parseTrackingEventTime(ev.time), iso2, fetchedAtMs);
+    if (!day || !t) continue;
+    byDay.set(day, Math.max(byDay.get(day) ?? 0, t.epochMs));
+  }
+  return [...byDay.keys()].sort().map((d) => epochMsToVnDateTime(byDay.get(d) as number));
+}
+
+/** Lượt giao không thành (không tính "chuyển ra bưu cục" — đã có tin riêng). */
+function failedRuns(o: EnrichedOrder): string[] {
+  return attemptRuns(o, (t) => FAILURE_EVENT_RE.test(t) && !PICKUP_REDIRECT_RE.test(t));
+}
+
+/** Giờ nối hãng (giờ VN): câu bàn giao tường minh, nếu không có thì sự kiện chặng cuối (mốc 5) SỚM nhất. */
+function handoverDateTime(o: EnrichedOrder): string | null {
+  const iso2 = countryIso2(o.row.destination);
+  const fetchedAtMs = o.row.fetched_at !== null ? Number(o.row.fetched_at) : null;
+  let best: ParsedVnTime | null = null;
+  for (const ev of o.kango?.trackings ?? []) {
+    const title = ev.title ?? "";
+    if (!HANDED_OVER_EVENT_RE.test(title) && stageOfTitle(title) !== 5) continue;
+    const t = correctCarrierLocalTime(parseTrackingEventTime(ev.time), iso2, fetchedAtMs);
+    if (t && (!best || t.epochMs < best.epochMs)) best = t;
+  }
+  return best ? epochMsToVnDateTime(best.epochMs) : null;
+}
+
+/** Đã bàn giao hãng chặng cuối thật sự (cùng tiêu chí với bảng orders/shipments). */
+function isHandedOver(o: EnrichedOrder): boolean {
+  if (o.row.shipment_status === "last_mile") return true;
+  if (HANDED_OVER_EVENT_RE.test(o.row.current_status ?? "")) return true;
+  return (o.kango?.trackings ?? []).some((ev) => HANDED_OVER_EVENT_RE.test(ev.title ?? ""));
+}
+
+/** Xoá dòng "nối hãng" (kể cả đã gửi) của đơn chưa thật sự bàn giao — để lúc bàn giao thật vẫn báo được. */
+async function purgeFalseHandedOver(orders: EnrichedOrder[]): Promise<void> {
+  const ids = orders
+    .filter(
+      (o) =>
+        (o.kango?.trackings?.length ?? 0) > 0 && // payload rỗng (Kango lỗi tạm) → không xoá
+        o.row.shipment_status !== "delivered" &&
+        o.row.shipment_status !== "returned" &&
+        !isHandedOver(o)
+    )
+    .map((o) => o.row.id);
+  for (let i = 0; i < ids.length; i += SQL_BATCH_SIZE) {
+    const chunk = ids.slice(i, i + SQL_BATCH_SIZE);
+    await getPool().query(
+      `DELETE FROM shipment_notify_events WHERE kind = 'handed_over' AND order_id IN (${chunk.map(() => "?").join(", ")})`,
+      chunk
+    );
+  }
 }
 
 async function scanShipmentEventsInternal(now: Date = new Date()): Promise<InternalScanOutput> {
@@ -468,93 +641,31 @@ async function scanShipmentEventsInternal(now: Date = new Date()): Promise<Inter
     const enriched = enrichOrderRow(row);
     trackedOrders.push(enriched);
     trackedByOrderId.set(row.id, enriched);
-
-    const status = row.shipment_status;
-    const events = enriched.kango?.trackings ?? [];
-
-    // 1. Đã thông quan nước đến (kèm lot_date tính từ ngày rời kho VN)
-    if (enriched.isCustomsReleased) {
-      candidates.push({
-        orderId: row.id,
-        kind: "customs_released",
-        lotDate: enriched.lotDate,
-        eventAt: extractLatestMatchingDateTime(enriched.kango, CUSTOMS_RELEASED_EVENT_RE),
-      });
-    }
-
-    // 2. Đã nối hãng vận chuyển chặng cuối (chưa giao, chưa hoàn)
-    if (status !== "delivered" && status !== "returned") {
-      const hasHandoverEvent = events.some((ev) => HANDED_OVER_EVENT_RE.test(ev.title ?? ""));
-      const hasLastMileCodeAndCarrier =
-        enriched.trackingCode.length > 0 && enriched.carrier.length > 0;
-      if (status === "last_mile" || hasHandoverEvent || hasLastMileCodeAndCarrier) {
-        candidates.push({
-          orderId: row.id,
-          kind: "handed_over",
-          lotDate: null,
-          eventAt: extractLatestMatchingDateTime(enriched.kango, HANDED_OVER_EVENT_RE),
-        });
-      }
-
-      // 3. Đang trên xe giao (khớp OUT_FOR_DELIVERY_RE và chưa delivered)
-      const isOutForDelivery =
-        events.some((ev) => OUT_FOR_DELIVERY_RE.test(ev.title ?? "")) ||
-        OUT_FOR_DELIVERY_RE.test(row.current_status ?? "");
-      if (isOutForDelivery) {
-        candidates.push({
-          orderId: row.id,
-          kind: "out_for_delivery",
-          lotDate: null,
-          eventAt: latestCarrierDateTime(enriched, OUT_FOR_DELIVERY_RE),
-        });
-      }
-
-      // 3b. DHL không giao được → chuyển ra bưu cục/Packstation chờ khách tự lấy
-      const pickupEv =
-        latestCarrierEvent(enriched, PICKUP_READY_RE) ?? latestCarrierEvent(enriched, PICKUP_REDIRECT_RE);
-      if (pickupEv) {
-        candidates.push({
-          orderId: row.id,
-          kind: "pickup_ready",
-          lotDate: null,
-          eventAt: epochMsToVnDateTime(pickupEv.time.epochMs),
-        });
-        if (now.getTime() - pickupEv.time.epochMs > PICKUP_REMINDER_DAYS * DAY_MS) {
-          candidates.push({
-            orderId: row.id,
-            kind: "pickup_reminder",
-            lotDate: null,
-            eventAt: epochMsToVnDateTime(pickupEv.time.epochMs),
-          });
-        }
-      }
-    }
-
-    // 4. Đã giao hàng (event_at = giờ giao theo giờ VN)
-    if (status === "delivered") {
-      const deliveredTime = deliveredTimeOf(enriched);
-      candidates.push({
-        orderId: row.id,
-        kind: "delivered",
-        lotDate: null,
-        eventAt: deliveredTime ? epochMsToVnDateTime(deliveredTime.epochMs) : null,
-      });
-    }
+    candidates.push(...detectOrderEvents(enriched, now));
   }
 
-  // 5. Cảnh báo "Cần chú ý" (đã trừ đơn bị nhân viên bấm Ẩn)
+  // 5. Cảnh báo "Cần chú ý" (đã trừ đơn bị nhân viên bấm Ẩn).
+  // Giao không thành: mỗi lượt không thành báo 1 lần (lượt n → "alert_failed:n").
   const alertsByOrderId = new Map<number, DashboardAlertItem>();
+  const alertKindByOrderId = new Map<number, StoredKind>();
   for (const alert of attention.items) {
     alertsByOrderId.set(alert.id, alert);
+    let kind: StoredKind = alertReasonToKind(alert.reason);
+    const ord = trackedByOrderId.get(alert.id);
+    if (kind === "alert_failed" && ord && ord.row.shipment_status !== "returned") {
+      kind = attemptKind("alert_failed", Math.max(1, failedRuns(ord).length));
+    }
+    alertKindByOrderId.set(alert.id, kind);
     candidates.push({
       orderId: alert.id,
-      kind: alertReasonToKind(alert.reason),
+      kind,
       lotDate: null,
       eventAt: alert.sortAt ? epochMsToVnDateTime(alert.sortAt) : null,
     });
   }
 
-  const insertedEvents = await insertEventsIgnore(candidates);
+  const insertedEvents = await insertEventsIgnore(candidates, now);
+  await purgeFalseHandedOver(trackedOrders);
 
   return {
     scannedOrders: trackedOrders.length,
@@ -563,6 +674,7 @@ async function scanShipmentEventsInternal(now: Date = new Date()): Promise<Inter
     trackedOrders,
     trackedByOrderId,
     alertsByOrderId,
+    alertKindByOrderId,
   };
 }
 
@@ -722,6 +834,49 @@ function buildCustomsLotMessages(
 }
 
 /**
+ * Kiểm lại sự kiện chờ gửi theo trạng thái HIỆN TẠI: sự kiện không còn đúng (cảnh báo đã hết,
+ * tracking bị sửa/đổi AWB…) thì xoá khỏi bảng thay vì gửi. Đơn ngoài cửa sổ quét giữ nguyên.
+ */
+async function dropInvalidPending(
+  rows: PendingEventRow[],
+  scan: InternalScanOutput,
+  now: Date
+): Promise<PendingEventRow[]> {
+  const valid: PendingEventRow[] = [];
+  const invalidIds: number[] = [];
+  const kindsCache = new Map<number, Set<StoredKind>>();
+  for (const ev of rows) {
+    const ord = scan.trackedByOrderId.get(ev.order_id);
+    const isAlert = ALERT_KINDS.has(baseKind(ev.kind));
+    if (!ord || (!isAlert && (ord.kango?.trackings?.length ?? 0) === 0)) {
+      valid.push(ev);
+      continue;
+    }
+    let ok: boolean;
+    if (isAlert) {
+      ok = scan.alertKindByOrderId.get(ev.order_id) === ev.kind;
+    } else {
+      let kinds = kindsCache.get(ev.order_id);
+      if (!kinds) {
+        kinds = new Set(detectOrderEvents(ord, now).map((c) => c.kind));
+        kindsCache.set(ev.order_id, kinds);
+      }
+      ok = kinds.has(ev.kind);
+    }
+    if (ok) valid.push(ev);
+    else invalidIds.push(ev.id);
+  }
+  for (let i = 0; i < invalidIds.length; i += SQL_BATCH_SIZE) {
+    const chunk = invalidIds.slice(i, i + SQL_BATCH_SIZE);
+    await getPool().query(
+      `DELETE FROM shipment_notify_events WHERE notified_at IS NULL AND id IN (${chunk.map(() => "?").join(", ")})`,
+      chunk
+    );
+  }
+  return valid;
+}
+
+/**
  * Quét sự kiện mới rồi tổng hợp các tin nhắn chưa gửi (notified_at IS NULL).
  * Trong khung giờ im lặng 22:00–07:00 giờ VN, trả quiet=true và messages=[]
  * (trừ khi ignoreQuiet=true để xem trước, sự kiện vẫn giữ nguyên chưa ack).
@@ -749,7 +904,7 @@ export async function buildPendingMessages(opts?: {
      WHERE notified_at IS NULL
      ORDER BY id ASC`
   );
-  const pendingRows = rawPending as unknown as PendingEventRow[];
+  const pendingRows = await dropInvalidPending(rawPending as unknown as PendingEventRow[], scan, now);
   if (pendingRows.length === 0) {
     return { quiet, messages: [] };
   }
@@ -776,13 +931,14 @@ export async function buildPendingMessages(opts?: {
   const alertEvents: PendingEventRow[] = [];
 
   for (const ev of pendingRows) {
-    if (ev.kind === "handed_over") handedOverEvents.push(ev);
-    else if (ev.kind === "out_for_delivery") outForDeliveryEvents.push(ev);
-    else if (ev.kind === "delivered") deliveredEvents.push(ev);
-    else if (ev.kind === "pickup_ready") pickupEvents.push(ev);
-    else if (ev.kind === "pickup_reminder") pickupReminderEvents.push(ev);
-    else if (ev.kind === "customs_released") customsEvents.push(ev);
-    else if (ALERT_KINDS.has(ev.kind)) alertEvents.push(ev);
+    const k = baseKind(ev.kind);
+    if (k === "handed_over") handedOverEvents.push(ev);
+    else if (k === "out_for_delivery") outForDeliveryEvents.push(ev);
+    else if (k === "delivered") deliveredEvents.push(ev);
+    else if (k === "pickup_ready") pickupEvents.push(ev);
+    else if (k === "pickup_reminder") pickupReminderEvents.push(ev);
+    else if (k === "customs_released") customsEvents.push(ev);
+    else if (ALERT_KINDS.has(k)) alertEvents.push(ev);
   }
 
   const messages: NotifyMessage[] = [];
@@ -810,7 +966,9 @@ export async function buildPendingMessages(opts?: {
   if (outForDeliveryEvents.length > 0) {
     const lines = outForDeliveryEvents.map((ev) => {
       const ord = ordersById.get(ev.order_id);
-      return ord ? formatOrderLine(ord) : formatFallbackOrderLine(ev.order_id);
+      const base = ord ? formatOrderLine(ord) : formatFallbackOrderLine(ev.order_id);
+      const n = Number(ev.kind.split(":")[1] ?? 1);
+      return n > 1 ? `${base} · giao lại lần ${n}` : base;
     });
     messages.push(
       buildSimpleListMessage({
@@ -895,7 +1053,7 @@ export async function buildPendingMessages(opts?: {
     };
     const byOrder = new Map<number, AlertEntry>();
     for (const ev of alertEvents) {
-      const kind = ev.kind as "alert_failed" | "alert_customs_stuck" | "alert_no_update";
+      const kind = baseKind(ev.kind) as "alert_failed" | "alert_customs_stuck" | "alert_no_update";
       const priority = ALERT_PRIORITY[kind];
       const liveAlert = scan.alertsByOrderId.get(ev.order_id);
       const badge = liveAlert?.badge || ALERT_FALLBACK_BADGE[kind];

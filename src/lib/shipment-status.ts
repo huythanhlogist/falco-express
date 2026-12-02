@@ -54,6 +54,9 @@ export function stageOfTitle(title: string): number {
   if (/destination customs released/.test(s)) return 4;
   if (/destination customs|arrived destination airport/.test(s)) return 3;
 
+  // Vận chuyển nội địa VN ra Hà Nội — vẫn ở VN, chưa bay (khớp "transit to" bên dưới nên phải chặn trước).
+  if (/export transit to hn|arrived at hn|in transit noi bai/.test(s)) return 1;
+
   // Đã xuất (2): chỉ tính SAU khi qua hải quan Việt Nam — tức từ lúc máy bay cất cánh
   // (departed) trở đi: transit, chờ chuyến nối, đổi chuyến.
   if (/departed|arrived transit airport|waiting for|offload|transit to/.test(s)) return 2;
@@ -80,7 +83,8 @@ export function stageOfTitle(title: string): number {
   return 0;
 }
 
-const NEGATIVE_DELIVERED = /\bnot\b.{0,40}\bdelivered\b|could not be delivered/;
+// "will (now) be delivered to your neighbour on Thu…" = sẽ giao, CHƯA giao (FL261114008, 18/11/2026).
+const NEGATIVE_DELIVERED = /\bnot\b.{0,40}\bdelivered\b|could not be delivered|will (?:now )?be delivered|to be delivered/;
 const DELIVERED = /\bdelivered\b|picked up|pick-up was successful/;
 // Sự kiện sau khi đã thông quan mà thuộc nhóm bay/hải quan/transit thì chưa phải chặng cuối.
 const NOT_LAST_MILE = /customs|airport|flight|departed|arrived|offload|transit/;
@@ -113,6 +117,11 @@ export function mapKangoStatus(kango: KangoTrackingResponse | null): ShipmentSta
       deliveredTime = e.time ?? "";
     }
   });
+  // Đơn 1 phần: có câu giao là đã giao. Không xét sự kiện bay/hải quan "mới hơn" vì giờ hãng là
+  // giờ địa phương còn giờ Kango là giờ VN, và Kango hay đăng "CUSTOMS RELEASED" muộn
+  // (FL260917005: DPD giao 10:14 giờ UK, Kango đăng thông quan 13:00 giờ VN).
+  const multiPart = titles.some((t) => /\bpart\s*\d/.test(t));
+  if (deliveredTime && !multiPart) return "delivered";
   if (deliveredTime) {
     const inFlightAfter = events.some((e) => {
       const st = stageOfTitle(e.title ?? "");

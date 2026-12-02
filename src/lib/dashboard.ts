@@ -136,10 +136,11 @@ const RETURNED_RECENT_MS = 30 * DAY_MS;
 const RETURNED_ORDER_WINDOW_DAYS = 60;
 
 // Đồng bộ với shipment-status.ts và bổ sung tiếng Việt của BayOnline ("Hoàn thành", "Đã giao").
-const NEGATIVE_DELIVERED_RE = /\bnot\b.{0,40}\bdelivered\b|could not be delivered|thất bại|không giao được/i;
+const NEGATIVE_DELIVERED_RE = /\bnot\b.{0,40}\bdelivered\b|could not be delivered|will (?:now )?be delivered|to be delivered|thất bại|không giao được/i;
 const DELIVERED_EVENT_RE = /\bdelivered\b|picked up|pick-up was successful|hoàn thành|đã giao/i;
-const FAILURE_EVENT_RE =
-  /could not be delivered|\bnot\b.{0,40}\bdelivered\b|delivery (attempt(ed)?|failed|unsuccessful)|failed delivery|undeliverable|refused by recipient|incorrect address|address issue|insufficient address|\bexception\b|giao thất bại|không giao được|đơn đã hủy/i;
+// Giao không thành (mọi lý do, kể cả hãng tự hoãn — chủ chốt 02/12/2026: đều báo).
+export const FAILURE_EVENT_RE =
+  /could not be delivered|could not be found|cannot be determined|delivery of the shipment was not possible|we missed you|recipient was not present|\bnot\b.{0,40}\bdelivered\b|delivery (attempt(ed)?|failed|unsuccessful)|failed delivery|undeliverable|refused by recipient|incorrect address|address issue|insufficient address|\bexception\b|giao thất bại|không giao được|đơn đã hủy/i;
 export const OUT_FOR_DELIVERY_RE = /out for delivery|with you today|delivery vehicle|đang giao hàng|đang phát/i;
 const PICKUP_POINT_RE =
   /packstation|parcel ?shop|paketshop|pickup shop|available for pick-?up|ready for (?:pick-?up|collection)|retail outlet|filiale|pick.?up point|chờ nhận/i;
@@ -507,6 +508,8 @@ export type OrderTrackingQueryRow = {
   current_status: string | null;
   payload: string | null;
   fetched_at: number | string | null;
+  /** Lúc đơn được tạo trên hệ thống (epoch ms) — chỉ có ở truy vấn cảnh báo. */
+  created_at_ms?: number | string | null;
 };
 
 export function resolveOrderMeta(row: OrderTrackingQueryRow, kango: KangoTrackingResponse | null): {
@@ -628,11 +631,15 @@ function evaluateActiveRows(
     const meta = resolveOrderMeta(row, kango);
     const fetchedAtMs = row.fetched_at !== null ? Number(row.fetched_at) : null;
     const latestEv = getLatestEvent(kango);
-    const latestActivityMs =
+    const createdAtMs = row.created_at_ms != null ? Number(row.created_at_ms) : null;
+    const rawActivityMs =
       latestEv.time?.epochMs ??
       (row.order_date ? vnMidnightEpochMs(row.order_date) + 12 * 3600_000 : null) ??
       fetchedAtMs ??
       nowMs;
+    // Đơn upload muộn (nhận 27/11, 02/12 mới lên hệ thống, chưa kịp lấy tracking) không được tính
+    // "chưa cập nhật" từ trước lúc tạo đơn — từng báo nhầm 12 đơn lúc 11:00 ngày 02/12/2026.
+    const latestActivityMs = createdAtMs ? Math.max(rawActivityMs, createdAtMs) : rawActivityMs;
 
     const status = row.shipment_status;
 
@@ -772,7 +779,8 @@ async function queryActiveAndRecentReturnedOrders(nowMs: number): Promise<OrderT
        o.id, o.falco_code, o.awb, o.recipient_name, o.service, o.destination,
        DATE_FORMAT(COALESCE(o.received_date, DATE(o.created_at)), '%Y-%m-%d') AS order_date,
        c.full_name AS ctv_full_name,
-       tc.shipment_status, tc.current_status, tc.payload, tc.fetched_at
+       tc.shipment_status, tc.current_status, tc.payload, tc.fetched_at,
+       UNIX_TIMESTAMP(o.created_at) * 1000 AS created_at_ms
      FROM orders o
      LEFT JOIN order_tracking_cache tc ON tc.order_id = o.id AND tc.awb = o.awb
      LEFT JOIN ctv_users c ON c.id = o.ctv_id
