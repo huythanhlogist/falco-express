@@ -7,6 +7,7 @@ import BayTrackingDrawer from "@/components/admin/BayTrackingDrawer";
 import { useToast } from "@/components/ui/Toast";
 import { BAY_SERVICE_CLASSES, BAY_SERVICE_LABELS, BAY_STATUS_LABELS } from "@/lib/bay-labels";
 import type { BayMe, BayShipment, BayShipmentList } from "@/lib/bay-api";
+import type { BayDhlStatus } from "@/app/api/admin/bay/last-mile/route";
 
 type ApiError = { error: string; code?: string; requestId?: string | null };
 
@@ -93,6 +94,41 @@ async function fetchFebCodesForRefs(
   return merged;
 }
 
+/** Trạng thái DHL chặng cuối (đơn FEB…) theo mã Bay — Bay không có chặng cuối. */
+async function fetchDhlForRefs(refs: string[], signal?: AbortSignal): Promise<Record<string, BayDhlStatus>> {
+  const merged: Record<string, BayDhlStatus> = {};
+  for (let i = 0; i < refs.length; i += 100) {
+    const chunk = refs.slice(i, i + 100).join(",");
+    const res = await fetch(`/api/admin/bay/last-mile?refs=${encodeURIComponent(chunk)}`, { signal });
+    if (!res.ok) continue;
+    Object.assign(merged, (await res.json().catch(() => ({}))) as Record<string, BayDhlStatus>);
+  }
+  return merged;
+}
+
+const DHL_LABELS: Record<string, { label: string; cls: string }> = {
+  delivered: { label: "Đã giao", cls: "bg-emerald-50 text-emerald-700" },
+  transit: { label: "Đang giao", cls: "bg-sky-50 text-sky-700" },
+  "pre-transit": { label: "Chưa nhận hàng", cls: "bg-[#f4f4f1] text-[#4b5563]" },
+  failure: { label: "Giao lỗi", cls: "bg-rose-50 text-rose-700" },
+  not_found: { label: "Chưa có dữ liệu", cls: "bg-[#f4f4f1] text-[#9b9da3]" },
+};
+
+function DhlBadge({ dhl }: { dhl?: BayDhlStatus }) {
+  if (!dhl) return null;
+  const def = DHL_LABELS[dhl.statusCode] ?? { label: "Không rõ", cls: "bg-[#f4f4f1] text-[#9b9da3]" };
+  const at = dhl.at ? `${dhl.at.slice(8, 10)}/${dhl.at.slice(5, 7)} ${dhl.at.slice(11, 16)}` : "";
+  return (
+    <span
+      className={`mt-1 inline-flex max-w-full truncate rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${def.cls}`}
+      title={`DHL: ${dhl.statusText ?? def.label}${dhl.at ? ` (${dhl.at} giờ địa phương)` : ""}`}
+    >
+      DHL · {def.label}
+      {at ? ` ${at}` : ""}
+    </span>
+  );
+}
+
 export default function BayDashboard({ configured }: { configured: boolean }) {
   const toast = useToast();
   const [me, setMe] = useState<BayMe | null>(null);
@@ -113,6 +149,7 @@ export default function BayDashboard({ configured }: { configured: boolean }) {
 
   const [openRef, setOpenRef] = useState<string | null>(null);
   const [febCodes, setFebCodes] = useState<Record<string, string>>({});
+  const [dhlByRef, setDhlByRef] = useState<Record<string, BayDhlStatus>>({});
   const [syncMsg, setSyncMsg] = useState<{ text: string; isError?: boolean } | null>(null);
   const [syncing, setSyncing] = useState(false);
   const loadAbortRef = useRef<AbortController | null>(null);
@@ -168,6 +205,11 @@ export default function BayDashboard({ configured }: { configured: boolean }) {
             if (!controller.signal.aborted) setFebCodes(codes);
           })
           .catch(() => undefined);
+        fetchDhlForRefs(refs, controller.signal)
+          .then((dhl) => {
+            if (!controller.signal.aborted) setDhlByRef(dhl);
+          })
+          .catch(() => undefined);
       } else {
         setFebCodes({});
       }
@@ -199,6 +241,9 @@ export default function BayDashboard({ configured }: { configured: boolean }) {
       if (pageRefs.length > 0) {
         fetchFebCodesForRefs(pageRefs)
           .then((codes) => setFebCodes((prev) => ({ ...prev, ...codes })))
+          .catch(() => undefined);
+        fetchDhlForRefs(pageRefs)
+          .then((dhl) => setDhlByRef((prev) => ({ ...prev, ...dhl })))
           .catch(() => undefined);
       }
       toast(`Đã tải thêm ${next.data.length} vận đơn cũ hơn`, "info");
@@ -632,6 +677,7 @@ export default function BayDashboard({ configured }: { configured: boolean }) {
                           ) : (
                             <span className="text-xs text-[#9b9da3]">—</span>
                           )}
+                          <DhlBadge dhl={dhlByRef[s.reference]} />
                         </td>
 
                         <td
@@ -708,6 +754,7 @@ export default function BayDashboard({ configured }: { configured: boolean }) {
                       <span className="truncate">{carrierText || "Chưa có mã hãng"}</span>
                       <span className="shrink-0">{formatFullTime(s.updatedAt)}</span>
                     </div>
+                    <DhlBadge dhl={dhlByRef[s.reference]} />
                   </button>
                 );
               })}
