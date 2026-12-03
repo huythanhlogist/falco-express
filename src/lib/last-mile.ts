@@ -19,7 +19,8 @@ const FALLBACK: CarrierDef = {
 
 function detectCarrierKey(code: string, hint: string): string | null {
   const text = hint.toUpperCase();
-  if (/\bDHL\b/.test(text)) return "DHL";
+  // Không dùng \b: mã hãng của Bay có thể là "DHL_PAKET"/"DHL-EXPRESS" ("_" không tạo ranh giới từ).
+  if (/(?:^|[^A-Z])DHL(?:[^A-Z]|$)/.test(text)) return "DHL";
   if (/\bUPS\b/.test(text)) return "UPS";
   if (/\bDPD\b/.test(text)) return "DPD";
   if (/\bFEDEX\b/.test(text)) return "FEDEX";

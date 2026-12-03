@@ -7,12 +7,16 @@ import {
   type DhlTrackingData,
 } from "./dhl-tracking";
 import { resolveLastMile } from "./last-mile";
-import { parseCachedKango } from "./tracking-cache";
+import { isFebCode } from "./feb-dhl";
+import { fetchTrackingFor, parseCachedKango, saveKangoToCache } from "./tracking-cache";
 import { vnDateString } from "./vn-date";
 
 const DEFAULT_MAX_CALLS = 10;
 const DEFAULT_WINDOW_DAYS = 30;
-const DEFAULT_STALE_AFTER_MS = 6 * 60 * 60 * 1000; // 6 giờ giữa 2 lần gọi lại cùng 1 mã
+// Chỉ tra DHL cho đơn FEB… (Bay không có chặng cuối). Đơn FL… đã có chặng cuối qua API Kango (~30 phút/lần,
+// nhanh hơn DHL với hạn mức 250 lượt/ngày) nên KHÔNG gọi DHL. Sàn 1 giờ giữa 2 lần tra cùng 1 mã; khi nhiều mã
+// hơn hạn mức thì mỗi lượt cron lấy mã cũ nhất trước nên khoảng cách tự giãn ra.
+const DEFAULT_STALE_AFTER_MS = 60 * 60 * 1000;
 const DEFAULT_DELAY_MS = 5_000; // DHL miễn phí giới hạn ~1 lượt / 5 giây
 const MAX_CANDIDATE_ORDERS = 1000;
 const MAX_CONSECUTIVE_ERRORS = 5;
@@ -38,6 +42,7 @@ export type RefreshDhlLastMileSummary = {
 
 type CandidateOrderRow = TrackingCacheRow & {
   order_service: string | null;
+  falco_code: string;
 };
 
 type ExistingLastMileRow = {
@@ -51,6 +56,7 @@ type ExistingLastMileRow = {
 type DhlCodeTask = {
   orderId: number;
   code: string;
+  feb: { falcoCode: string; awb: string } | null;
   previousFetchedAt: number | null;
 };
 
@@ -59,7 +65,7 @@ function sleep(ms: number): Promise<void> {
 }
 
 function isDhlCarrier(carrier: string): boolean {
-  return /\bdhl\b/i.test(carrier);
+  return /(?:^|[^a-z])dhl(?:[^a-z]|$)/i.test(carrier);
 }
 
 /**
@@ -114,10 +120,11 @@ async function listCandidateTrackingRows(sinceDate: string): Promise<CandidateOr
     `SELECT
        tc.order_id, tc.awb, tc.shipment_status, tc.current_status,
        tc.payload, tc.fetched_at, tc.last_error,
-       o.service AS order_service
+       o.service AS order_service, o.falco_code
      FROM order_tracking_cache tc
      JOIN orders o ON o.id = tc.order_id AND tc.awb = o.awb
      WHERE o.review_status IN ('auto_approved', 'approved')
+       AND o.falco_code LIKE 'FEB%'
        AND COALESCE(o.received_date, DATE(o.created_at)) >= ?
        AND tc.payload IS NOT NULL
        AND (
@@ -231,6 +238,17 @@ async function upsertDhlError(orderId: number, code: string, message: string, fe
   );
 }
 
+/** Có dữ liệu DHL mới cho đơn FEB → làm mới cache tracking ngay (ghép DHL) để tin Zalo không phải chờ cron 30 phút. */
+async function refreshFebCache(orderId: number, feb: { falcoCode: string; awb: string }): Promise<void> {
+  try {
+    const order = { id: orderId, falco_code: feb.falcoCode, awb: feb.awb };
+    const { kango, status } = await fetchTrackingFor(order);
+    if (kango) await saveKangoToCache(order, kango, status);
+  } catch (err) {
+    console.error(`[last-mile-sync] Không làm mới cache ${feb.falcoCode}:`, err instanceof Error ? err.message : err);
+  }
+}
+
 /**
  * Đồng bộ trạng thái chặng cuối cho các mã vận đơn DHL từ cache Kango trong `windowDays` ngày gần nhất.
  * - Bỏ qua mã đã giao (`status_code = 'delivered'` hoặc đã có `delivered_at`).
@@ -251,11 +269,12 @@ export async function refreshDhlLastMile(
   const candidateRows = await listCandidateTrackingRows(sinceDate);
 
   // Rút toàn bộ cặp (orderId, code) thuộc hãng DHL từ payload Kango
-  const extractedPairs: { orderId: number; code: string }[] = [];
+  const extractedPairs: Omit<DhlCodeTask, "previousFetchedAt">[] = [];
   for (const row of candidateRows) {
     const codes = extractDhlCodesFromCache(row);
+    const feb = isFebCode(row.falco_code) ? { falcoCode: row.falco_code, awb: row.awb } : null;
     for (const code of codes) {
-      extractedPairs.push({ orderId: row.order_id, code });
+      extractedPairs.push({ orderId: row.order_id, code, feb });
     }
   }
 
@@ -275,14 +294,12 @@ export async function refreshDhlLastMile(
         continue;
       }
       tasks.push({
-        orderId: pair.orderId,
-        code: pair.code,
+        ...pair,
         previousFetchedAt: Number.isFinite(prevFetchedAt) ? prevFetchedAt : null,
       });
     } else {
       tasks.push({
-        orderId: pair.orderId,
-        code: pair.code,
+        ...pair,
         previousFetchedAt: null,
       });
     }
@@ -326,6 +343,7 @@ export async function refreshDhlLastMile(
       } else {
         await upsertDhlResult(task.orderId, task.code, result, fetchedAt);
         updated++;
+        if (task.feb) await refreshFebCache(task.orderId, task.feb);
       }
       consecutiveErrors = 0;
     } catch (err) {

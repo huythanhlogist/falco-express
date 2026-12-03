@@ -616,6 +616,12 @@ curl -s -i -X POST -H "x-cron-secret: $(grep '^CRON_SECRET=' /home/<user>/domain
 
 `202` = đã chạy nền, `409` = lượt trước chưa xong, `401` = sai secret. Gặp 429 thì lượt đó dừng.
 
+**Đơn FEB… (BayOnline)**: Bay không có hành trình chặng cuối, nên sự kiện DHL đã lưu được ghép vào hành trình
+đơn FEB (`src/lib/feb-dhl.ts`, gọi trong `fetchTrackingFor`): trang tra cứu, chi tiết CTV, cột "Vận chuyển" và tin Zalo
+đều thấy chặng cuối; DHL báo giao → trạng thái "Đã giao". Cron CHỈ tra DHL cho đơn FEB (đơn FL… đã có chặng cuối
+qua Kango, nhanh hơn); mỗi mã tra lại tối thiểu 1 giờ/lần; có dữ liệu mới thì cache đơn đó được làm mới ngay.
+Lịch khuyên dùng: `*/15 * * * *` với `?maxCalls=2&background=1` (192 lượt/ngày, chừa ~58 lượt dự phòng).
+
 ## Build production
 
 ```bash

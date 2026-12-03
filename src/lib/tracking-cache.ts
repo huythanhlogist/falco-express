@@ -6,6 +6,7 @@ import {
   type TrackingCacheRow,
 } from "./db";
 import { fetchBayTrackingAsKango } from "./bay-tracking";
+import { isFebCode, mergeDhlIntoFeb } from "./feb-dhl";
 import { fetchKangoTracking, type KangoTrackingResponse } from "./kango";
 import { resolveLastMile } from "./last-mile";
 import { isFinalShipmentStatus, mapKangoStatus, type ShipmentStatus } from "./shipment-status";
@@ -138,11 +139,16 @@ export function buildTrackingData(
  * còn lại là Kango. Cả hai trả về cùng dạng Kango; đơn Bay kèm sẵn trạng thái đã quy đổi.
  */
 export async function fetchTrackingFor(
-  order: Pick<OrderRecord, "falco_code" | "awb">
+  order: Pick<OrderRecord, "id" | "falco_code" | "awb">
 ): Promise<{ kango: KangoTrackingResponse | null; status?: ShipmentStatus }> {
-  if (order.falco_code.toUpperCase().startsWith("FEB")) {
+  if (isFebCode(order.falco_code)) {
     const r = await fetchBayTrackingAsKango(order.awb);
-    return r ? { kango: r.kango, status: r.status } : { kango: null };
+    if (!r) return { kango: null };
+    // Bay không có chặng cuối → ghép sự kiện DHL đã lưu (src/lib/feb-dhl.ts). Lỗi đọc DHL không chặn tracking Bay.
+    return mergeDhlIntoFeb(order.id, r.kango, r.status).catch((err) => {
+      console.error(`[tracking-cache] Không ghép được DHL cho ${order.falco_code}:`, err);
+      return { kango: r.kango, status: r.status };
+    });
   }
   return { kango: await fetchKangoTracking(order.awb) };
 }
