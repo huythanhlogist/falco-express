@@ -12,7 +12,7 @@ import { fetchTrackingFor, parseCachedKango, saveKangoToCache } from "./tracking
 import { vnDateString } from "./vn-date";
 
 const DEFAULT_MAX_CALLS = 10;
-const DEFAULT_WINDOW_DAYS = 30;
+const DEFAULT_WINDOW_DAYS = 60; // đơn FEB không có nguồn "đã giao" nào khác → quét rộng để đơn cũ không kẹt mãi ở chặng cuối
 // Chỉ tra DHL cho đơn FEB… (Bay không có chặng cuối). Đơn FL… đã có chặng cuối qua API Kango (~30 phút/lần,
 // nhanh hơn DHL với hạn mức 250 lượt/ngày) nên KHÔNG gọi DHL. Sàn 1 giờ giữa 2 lần tra cùng 1 mã; khi nhiều mã
 // hơn hạn mức thì mỗi lượt cron lấy mã cũ nhất trước nên khoảng cách tự giãn ra.
