@@ -620,7 +620,8 @@ curl -s -i -X POST -H "x-cron-secret: $(grep '^CRON_SECRET=' /home/<user>/domain
 đơn FEB (`src/lib/feb-dhl.ts`, gọi trong `fetchTrackingFor`): trang tra cứu, chi tiết CTV, cột "Vận chuyển" và tin Zalo
 đều thấy chặng cuối; DHL báo giao → trạng thái "Đã giao". Cron CHỈ tra DHL cho đơn FEB (đơn FL… đã có chặng cuối
 qua Kango, nhanh hơn); mỗi mã tra lại tối thiểu 1 giờ/lần; có dữ liệu mới thì cache đơn đó được làm mới ngay.
-Lịch khuyên dùng: `*/15 * * * *` với `?maxCalls=2&background=1` (192 lượt/ngày, chừa ~58 lượt dự phòng).
+Lịch đang chạy (hPanel, từ 03/12/2026): "Cứ mỗi 10 phút" với `?maxCalls=1&background=1` (144 lượt/ngày;
+đừng để maxCalls=2 với lịch 10 phút → 288 lượt, vượt hạn mức). Lịch cũ "mỗi giờ × 10" ở bước 4 không còn dùng.
 
 ## Build production
 
