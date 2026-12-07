@@ -872,6 +872,89 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: "gui-laptop-dien-thoai-pin-du-phong-di-chau-au-anh",
+    title:
+      "Gửi laptop, điện thoại, pin dự phòng đi châu Âu, Anh: quy định pin lithium cần biết trước khi gửi",
+    metaTitle: "Gửi laptop, pin dự phòng đi châu Âu, Anh | Falco Express",
+    metaDescription:
+      "Laptop, điện thoại dùng pin lắp sẵn trong máy mới đủ điều kiện gửi quốc tế; pin dự phòng (power bank) rời thường KHÔNG gửi được. Quy định pin lithium, giới hạn công suất và cách đóng gói đúng khi gửi đi châu Âu, Anh.",
+    excerpt:
+      "Muốn gửi laptop cũ hay điện thoại cho con đi du học, hay gửi kèm pin dự phòng cho người thân ở xa? Đây là nhóm hàng bị kiểm soát chặt theo quy định hàng không quốc tế — không phải cứ đóng gói cẩn thận là gửi được. Quy định pin lithium, giới hạn công suất và lý do pin dự phòng rời thường bị từ chối.",
+    publishedAt: "2026-12-07",
+    content: [
+      {
+        type: "p",
+        text: "Nhiều người chuẩn bị đồ cho con đi du học, hoặc muốn gửi tặng người thân ở châu Âu một chiếc laptop cũ, điện thoại không dùng tới, hay vài cục pin dự phòng phòng khi cần — nhưng không chắc những món này có gửi được qua đường chuyển phát nhanh quốc tế hay không. Đây là nhóm hàng bị kiểm soát chặt hơn hẳn hàng thông thường, vì bên trong luôn có pin lithium.",
+      },
+      {
+        type: "h2",
+        text: "Vì sao pin lithium bị kiểm soát chặt khi gửi bằng đường hàng không",
+      },
+      {
+        type: "p",
+        text: "Pin lithium-ion có nguy cơ cháy, nổ nếu bị hư hỏng, chập mạch hoặc chịu áp lực/nhiệt độ bất thường — rủi ro này tăng lên đáng kể ở môi trường khoang chở hàng trên máy bay. Vì vậy, vận chuyển pin lithium quốc tế bằng đường hàng không chịu sự kiểm soát của quy định hàng hóa nguy hiểm chung của ngành hàng không, áp dụng cho mọi hãng chuyển phát nhanh vận chuyển bằng máy bay (DHL, FedEx, UPS...), không riêng một hãng hay một quốc gia nào.",
+      },
+      {
+        type: "h2",
+        text: "Gửi laptop, điện thoại nguyên máy: có gửi được không",
+      },
+      {
+        type: "p",
+        text: "Có thể gửi được, nhưng với điều kiện bắt buộc: pin phải được lắp sẵn trong máy, không được tháo rời ra gửi riêng. Theo hướng dẫn gửi laptop của DHL (dhl.com/vi-vn): \"Pin lithium-ion BẮT BUỘC phải được lắp sẵn trong Laptop khi gửi đi nước ngoài\" — laptop dùng pin rời hoàn toàn không đủ điều kiện gửi. Pin bị phồng, rò rỉ, móp méo, hoặc đã từng được sửa chữa/thay thế không đúng chuẩn của nhà sản xuất cũng sẽ bị từ chối nhận gửi.",
+      },
+      {
+        type: "h2",
+        text: "Giới hạn công suất pin (Wh) và số lượng mỗi kiện hàng",
+      },
+      {
+        type: "p",
+        text: "Theo cùng hướng dẫn của DHL, tổng dung lượng Watt-giờ (Wh) của tất cả pin lithium-ion trong một kiện hàng không được vượt quá 100 Wh — tức một laptop cần có pin từ 100 Wh trở xuống, và nếu gửi hai laptop trong cùng một kiện, tổng dung lượng hai pin cộng lại cũng không được vượt mức này. Số lượng tối đa theo hướng dẫn này là 2 laptop mỗi kiện và 4 laptop mỗi lô hàng; nhiều hơn phải tách thành các đơn vận chuyển riêng. Thông số Wh của pin có thể tra trên Windows bằng lệnh `powercfg /batteryreport`, hoặc trên Mac qua mục \"About This Mac\" rồi đối chiếu với trang hỗ trợ của nhà sản xuất.",
+      },
+      {
+        type: "note",
+        text: "Nguồn: hướng dẫn gửi laptop ra nước ngoài của DHL (dhl.com/vi-vn). Ngưỡng Wh và số lượng cụ thể áp dụng theo hãng vận chuyển thực tế mà Falco Express sử dụng cho từng lô hàng, có thể khác với con số trên — đây là ví dụ tham khảo theo quy định phổ biến của một hãng lớn trong ngành, không phải ngưỡng cố định áp dụng cho mọi trường hợp.",
+      },
+      {
+        type: "h2",
+        text: "Pin dự phòng (power bank), pin rời: vì sao phần lớn trường hợp KHÔNG gửi được",
+      },
+      {
+        type: "p",
+        text: "Khác với pin lắp sẵn trong máy, pin dự phòng hoặc pin lithium rời không đi kèm thiết bị bị xếp vào nhóm hàng nguy hiểm cần kiểm soát riêng. Theo trang hướng dẫn của DHL Express, việc vận chuyển pin lithium theo diện này đòi hỏi \"tài khoản đã được DHL Express phê duyệt\" từ trước — loại tài khoản dành cho khách hàng doanh nghiệp đã đăng ký và được đào tạo vận chuyển hàng nguy hiểm, không áp dụng cho một lô hàng cá nhân gửi lẻ thông thường. Vì vậy, trên thực tế, pin dự phòng hoặc pin rời gửi một mình (không kèm theo thiết bị) thường KHÔNG gửi được qua dịch vụ gửi hàng cá nhân phổ thông.",
+      },
+      {
+        type: "note",
+        text: "Nguồn: trang hướng dẫn vận chuyển pin lithium của DHL Express (mydhl.express.dhl, mục khách hàng Việt Nam). Đây là quy định chung của ngành dựa trên tài liệu công khai, không phải khẳng định chắc chắn Falco Express nhận hay từ chối một lô hàng cụ thể — khả năng nhận gửi thực tế còn tuỳ loại pin, tình trạng pin và đối tác vận chuyển Falco sử dụng cho tuyến đó tại thời điểm gửi.",
+      },
+      {
+        type: "h2",
+        text: "Đóng gói laptop, điện thoại đúng cách để tránh bị từ chối nhận hàng",
+      },
+      {
+        type: "list",
+        items: [
+          "Tắt hẳn máy, ngắt kết nối mọi thiết bị ngoại vi trước khi đóng gói",
+          "Dùng hộp carton cứng, 2 lớp — ưu tiên hộp gốc của nhà sản xuất nếu còn giữ",
+          "Đệm xốp hoặc vật liệu chống sốc quanh máy, đảm bảo máy không xê dịch trong hộp khi lắc nhẹ",
+          "Dán kín hộp bằng băng keo chịu lực, dán nhãn \"hàng dễ vỡ\" ở mặt trên",
+          "Khai báo rõ ràng có pin lithium trên vận đơn/tờ khai hải quan khi được yêu cầu — không nên bỏ qua bước này để tránh hàng bị giữ lại kiểm tra",
+        ],
+      },
+      {
+        type: "h2",
+        text: "Falco Express hỗ trợ gửi laptop, điện thoại cho người thân, du học sinh ra sao",
+      },
+      {
+        type: "p",
+        text: "Vì đây là nhóm hàng có quy định riêng và có thể thay đổi tuỳ hãng vận chuyển, tuyến đi và thời điểm, khách có nhu cầu gửi laptop, điện thoại hoặc thiết bị có pin lithium nên nhắn Zalo hoặc gọi hotline Falco Express TRƯỚC khi đóng gói, để được xác nhận cụ thể thiết bị đó có nhận gửi được không, cần chuẩn bị giấy tờ/khai báo gì, và được tư vấn đóng gói đúng chuẩn trước khi gửi — tránh trường hợp đã đóng gói xong mới phát hiện không đủ điều kiện vận chuyển.",
+      },
+      {
+        type: "note",
+        text: "Thông tin trong bài dựa trên hướng dẫn công khai của DHL, mang tính tham khảo chung về quy định phổ biến của ngành — không phải cam kết Falco Express nhận gửi mọi laptop, điện thoại hay thiết bị có pin lithium trong mọi trường hợp. Liên hệ Falco Express để được xác nhận chính xác khả năng nhận gửi cho thiết bị cụ thể của bạn.",
+      },
+    ],
+  },
 ];
 
 export function getBlogPost(slug: string) {
