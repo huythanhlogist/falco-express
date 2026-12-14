@@ -955,6 +955,73 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: "eu-bo-mien-thue-150-euro-gui-qua-cho-nguoi-than-co-bi-anh-huong",
+    title:
+      "EU bỏ miễn thuế 150 EUR từ giữa 2026: gửi quà cho người thân ở Đức, Anh, Pháp... có bị đánh thuế theo luật mới không?",
+    metaTitle:
+      "EU bỏ miễn thuế 150 EUR: quà cho người thân có bị ảnh hưởng? | Falco Express",
+    metaDescription:
+      "EU bỏ miễn thuế nhập khẩu 150 EUR từ giữa 2026 chỉ áp dụng cho hàng mua bán online, không phải quà biếu cá nhân. Quà tặng người thân ở Đức, Pháp, Hà Lan, Séc, Ba Lan, Anh vẫn miễn thuế như cũ — xem cách khai báo đúng.",
+    excerpt:
+      "Nghe tin \"EU bỏ miễn thuế hàng dưới 150 euro\" nhiều người lo quà Tết gửi về cho người thân bị đánh thuế oan. Thực tế quy định này chỉ nhắm vào hàng mua bán online — quà biếu cá nhân vẫn được miễn thuế như trước, nếu khai đúng cách.",
+    publishedAt: "2026-12-14",
+    content: [
+      {
+        type: "p",
+        text: "Nếu bạn đã nghe tin \"Liên minh châu Âu (EU) bỏ miễn thuế cho hàng hoá dưới 150 EUR\" và đang chuẩn bị gửi quà Tết, đồ dùng hay món quà nhỏ cho người thân đang sống ở Đức, Pháp, Hà Lan, Séc, Ba Lan hay Anh, có thể bạn đang tự hỏi: quà của mình có bị đánh thuế oan theo quy định mới này không? Câu trả lời ngắn gọn: với quà tặng cá nhân thông thường, hầu như KHÔNG — nhưng cần hiểu đúng vì sao, để khai báo chính xác và tránh rắc rối không đáng có khi hàng tới nơi.",
+      },
+      {
+        type: "h2",
+        text: "Luật mới của EU (từ giữa 2026) thực chất nhắm vào ai?",
+      },
+      {
+        type: "p",
+        text: "Quy định có hiệu lực từ giữa năm 2026 xoá bỏ mức miễn thuế nhập khẩu 150 EUR trước đây, nhưng đối tượng áp dụng là các lô hàng mang tính MUA BÁN — chủ yếu là hàng mua online từ người bán/sàn thương mại điện tử ở ngoài EU gửi cho người mua tại EU. Theo trang thông tin chính thức của Uỷ ban châu Âu (taxation-customs.ec.europa.eu), quy định mô tả phạm vi áp dụng là \"distance sales of imported goods\" (hàng nhập khẩu bán từ xa cho người mua, ví dụ mua hàng online từ nhà cung cấp ngoài EU) — và nghĩa vụ nộp một khoản phí hải quan cố định (áp dụng tạm thời đến 1/7/2028) chủ yếu thuộc về bên bán/đơn vị khai báo, người mua chỉ phải trả trong \"một số ít trường hợp đặc biệt\". Đây là lý do nhiều tin tức tiếng Việt rút gọn thành \"EU bỏ miễn thuế hàng giá trị thấp\", khiến dễ hiểu nhầm là áp dụng cho MỌI loại bưu kiện, kể cả quà biếu gia đình.",
+      },
+      {
+        type: "h2",
+        text: "Quà tặng cá nhân giữa người thân — vẫn miễn thuế như cũ, KHÔNG đổi",
+      },
+      {
+        type: "p",
+        text: "Quy định miễn thuế cho quà tặng cá nhân (không mang tính thương mại, người gửi không nhận lại tiền, gửi không thường xuyên giữa 2 cá nhân) là một cơ sở pháp lý riêng biệt, có từ lâu theo Quy định (EC) số 1186/2009 của EU — và đợt cải cách thuế hàng giá trị thấp giữa 2026 không thay đổi quy định này. Mức miễn thuế vẫn giữ nguyên: tối đa 45 EUR/lô hàng cho các nước EU trong tuyến Falco đang phục vụ (Đức, Pháp, Hà Lan, Séc, Ba Lan), và 39 GBP cho Anh (Vương quốc Anh không thuộc EU, áp dụng quy định hải quan riêng của mình).",
+      },
+      {
+        type: "h2",
+        text: "Cách khai báo đúng để quà tặng không bị tính thuế oan",
+      },
+      {
+        type: "list",
+        items: [
+          "Khai đúng mục đích lô hàng là \"quà tặng cá nhân / gift, non-commercial\" trên tờ khai hải quan — không khai chung chung là \"hàng hoá\" hoặc để trống mục đích",
+          "Giữ giá trị khai báo trong ngưỡng miễn thuế quà tặng (45 EUR với Đức/Pháp/Hà Lan/Séc/Ba Lan, 39 GBP với Anh) nếu muốn chắc chắn được miễn",
+          "Khai đúng giá trị thật — không khai thấp hơn để \"lách\" ngưỡng, vì hải quan có quyền kiểm tra và định giá lại, khiến hàng bị giữ lâu hơn",
+          "Tránh gửi quà quá thường xuyên, liên tục cho cùng một người trong thời gian ngắn — đây là một điều kiện của quy định miễn thuế quà tặng, dễ bị bỏ qua",
+        ],
+      },
+      {
+        type: "h2",
+        text: "Còn Vương quốc Anh (UK) thì sao?",
+      },
+      {
+        type: "p",
+        text: "Anh đã rời EU và có quy định hải quan riêng, không nằm trong đợt cải cách 150 EUR của EU nói trên. Chính phủ Anh đang lên kế hoạch một cải cách riêng của mình — bỏ ưu đãi miễn thuế nhập khẩu cho hàng hoá giá trị thấp (ngưỡng 135 GBP, áp dụng cho hàng hoá thông thường mua bán, không phải quà tặng cá nhân) — dự kiến có hiệu lực chậm nhất vào tháng 10/2028. Theo công bố của Chính phủ Anh (gov.uk), đối tượng ảnh hưởng là người mua hàng giá trị thấp từ người bán ở nước ngoài; trang công bố không đề cập đến quà tặng cá nhân hay mức miễn thuế VAT 39 GBP hiện có cho quà biếu giữa cá nhân — mức này vẫn giữ nguyên tại thời điểm hiện tại.",
+      },
+      {
+        type: "note",
+        text: "Nguồn: taxation-customs.ec.europa.eu (thông báo chính thức về cải cách thuế hàng giá trị thấp của EU, cập nhật 2026), gov.uk (công bố cải cách hàng nhập khẩu giá trị thấp của Anh), dhl.com/vn-vi (tóm tắt cải cách EU bằng tiếng Việt). Quy định hải quan có thể thay đổi theo thời gian và từng trường hợp cụ thể — đây là thông tin tham khảo, không phải tư vấn pháp lý hay hải quan chính thức.",
+      },
+      {
+        type: "h2",
+        text: "Falco Express hỗ trợ gì để bạn gửi quà yên tâm, không lo phát sinh thuế bất ngờ",
+      },
+      {
+        type: "p",
+        text: "Ranh giới giữa \"quà tặng cá nhân\" và \"hàng mua bán\" đôi khi không rõ ràng với người gửi lần đầu — ví dụ gửi một món đồ mới mua từ shop online để tặng người thân. Falco Express luôn hỗ trợ khai báo hải quan đúng cách cho từng lô hàng, tư vấn miễn phí trước khi gửi nếu bạn không chắc lô hàng của mình thuộc diện nào, và báo trước nếu có khả năng phát sinh thuế — để bạn không bị bất ngờ khi hàng tới tay người nhận. Nhắn Zalo hoặc gọi hotline Falco Express trước khi gửi để được tư vấn cụ thể cho lô hàng của bạn.",
+      },
+    ],
+  },
 ];
 
 export function getBlogPost(slug: string) {
