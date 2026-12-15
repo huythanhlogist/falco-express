@@ -700,3 +700,14 @@ git push -u origin main
 - `src/app/sitemap.ts` và `src/app/robots.ts` tự sinh `/sitemap.xml` và
   `/robots.txt`. Cập nhật domain thật trong hai file này và trong
   `metadataBase` tại `src/app/layout.tsx` khi có tên miền chính thức.
+
+## MCP cho Claude Duet (kiểm tra hằng ngày + sửa nhanh)
+
+Endpoint `POST /api/mcp` (Streamable HTTP, stateless). Code ở `src/lib/mcp/`, route `src/app/api/mcp/[[...path]]/route.ts`.
+
+- **Xác thực:** `Authorization: Bearer <khóa>` hoặc khóa trong đường dẫn `/api/mcp/r/<khóa đọc>` (chỉ tool đọc), `/api/mcp/w/<khóa ghi>` (đọc + ghi).
+- **Tool đọc (10):** `health_overview`, `check_site`, `check_db`, `check_tracking_cron`, `check_last_mile_cron`, `check_attention_orders`, `check_order_pipeline`, `check_notifications`, `check_kango_bills`, `check_ai_intake`. Không trả SĐT/địa chỉ/tên khách/giá.
+- **Tool ghi (6, chỉ khi `FALCO_MCP_WRITE_ENABLED=1` và dùng khóa ghi):** `retry_tracking_refresh`, `trigger_tracking_cron`, `trigger_last_mile_cron`, `dismiss_alert`, `restore_alert`, `resend_notification`. Mọi tool ghi xác nhận 2 bước (lần 1 trả `confirm_token`, 10 phút, dùng 1 lần), ghi bảng `mcp_audit_log` (tự tạo lần đầu), tối đa 20 lần ghi/giờ.
+- **Biến môi trường:** `FALCO_MCP_ENABLED` (đặt `0` = tắt hẳn, 503), `FALCO_MCP_READ_KEY`, `FALCO_MCP_WRITE_KEY` (khác nhau, mỗi khóa 64 hex), `FALCO_MCP_WRITE_ENABLED` (`1` mới bật tool ghi), `FALCO_MCP_ALLOW_PATH_KEY` (`0` = chỉ cho header), `FALCO_MCP_IP_ALLOWLIST` (CIDR/IP, trống = không giới hạn), `FALCO_MCP_SITE_URL` (mặc định https://falcoexpress.com), ngưỡng `MCP_T_*` (xem `src/lib/mcp/checks/*`).
+- **Hoàn tác khẩn:** đặt `FALCO_MCP_ENABLED=0` (tắt tất cả) hoặc `FALCO_MCP_WRITE_ENABLED=0` (tắt ghi) rồi khởi động lại app.
+- Prompt dán vào Duet: xem `falco-mcp/DUET-PROMPTS.md` trong thư mục Multi Agent.
