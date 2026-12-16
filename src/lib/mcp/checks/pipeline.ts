@@ -113,7 +113,9 @@ export const checkOrderPipeline: ReadTool = {
         (rows as CodeRow[]).map((r) => String(r.falco_code ?? "")).filter(Boolean);
 
       const total = pendingCount + missingAwbCount + unpaidCount;
-      const status: CheckStatus = total > 5 ? "error" : total >= 1 ? "warn" : "ok";
+      // Công nợ chưa thu là việc thường ngày: chỉ vàng. Chờ duyệt / thiếu AWB mới đỏ khi vượt 5.
+      const blocking = pendingCount + missingAwbCount;
+      const status: CheckStatus = blocking > 5 ? "error" : total >= 1 ? "warn" : "ok";
 
       const items: Record<string, unknown>[] = [];
       if (pendingCount > 0) {
