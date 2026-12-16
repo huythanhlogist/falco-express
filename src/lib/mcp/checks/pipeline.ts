@@ -32,6 +32,8 @@ export const checkOrderPipeline: ReadTool = {
       const missingAwbCutoffMs = now - 1 * DAY_MS;
       // received_date là cột DATE theo giờ VN nên so trực tiếp bằng chuỗi YYYY-MM-DD (UTC+7)
       const unpaidCutoffDate = toVnDateString(now - unpaidDays * DAY_MS);
+      // Chỉ tính đơn phát sinh trong cửa sổ 30 ngày trước mốc đó; tồn cũ hơn là nợ lịch sử, không báo mỗi ngày
+      const unpaidFloorDate = toVnDateString(now - (unpaidDays + 30) * DAY_MS);
 
       const [pendingCntRows, missingAwbCntRows, unpaidCntRows] = await Promise.all([
         readQuery(
@@ -56,8 +58,9 @@ export const checkOrderPipeline: ReadTool = {
            WHERE tc.shipment_status = 'delivered'
              AND o.payment_status = 'unpaid'
              AND o.review_status <> 'rejected'
-             AND COALESCE(o.received_date, DATE(o.created_at)) < ?`,
-          [unpaidCutoffDate]
+             AND COALESCE(o.received_date, DATE(o.created_at)) < ?
+             AND COALESCE(o.received_date, DATE(o.created_at)) >= ?`,
+          [unpaidCutoffDate, unpaidFloorDate]
         ) as Promise<unknown>,
       ]);
 
@@ -98,9 +101,10 @@ export const checkOrderPipeline: ReadTool = {
                  AND o.payment_status = 'unpaid'
                  AND o.review_status <> 'rejected'
                  AND COALESCE(o.received_date, DATE(o.created_at)) < ?
+                 AND COALESCE(o.received_date, DATE(o.created_at)) >= ?
                ORDER BY COALESCE(o.received_date, DATE(o.created_at)) ASC
                LIMIT 5`,
-              [unpaidCutoffDate]
+              [unpaidCutoffDate, unpaidFloorDate]
             ) as Promise<unknown>)
           : Promise.resolve([]),
       ]);
@@ -137,7 +141,7 @@ export const checkOrderPipeline: ReadTool = {
       const summary =
         total === 0
           ? `Luồng đơn sạch (0 chờ duyệt >${pendingDays}d, 0 thiếu AWB >1d, 0 đã giao chưa thu >${unpaidDays}d)`
-          : `Luồng đơn tồn ${total} mục: ${pendingCount} chờ duyệt (>${pendingDays}d), ${missingAwbCount} thiếu AWB (>1d), ${unpaidCount} đã giao chưa thu (>${unpaidDays}d)`;
+          : `Luồng đơn tồn ${total} mục: ${pendingCount} chờ duyệt (>${pendingDays}d), ${missingAwbCount} thiếu AWB (>1d), ${unpaidCount} đã giao chưa thu (>${unpaidDays}d, trong 30 ngày gần đó)`;
 
       return result(status, summary, items);
     } catch (err) {

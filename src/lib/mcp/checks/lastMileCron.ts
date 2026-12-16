@@ -52,8 +52,15 @@ export const checkLastMileCron: ReadTool = {
         maxFetchedRaw != null ? Math.max(0, Math.round((now - Number(maxFetchedRaw)) / MIN_MS)) : null;
       const errCount = Number((countRows as CountRow[])[0]?.n ?? 0);
 
+      // Không có dòng lỗi => cache cũ nhiều khả năng do không có đơn nào cần gọi, không phải cron hỏng.
+      // Chỉ cảnh báo khi quá 7 ngày; có lỗi thì giữ ngưỡng chặt.
+      const idleMin = 7 * 24 * 60;
       const ageStatus: CheckStatus =
-        ageMin === null || ageMin > errMin ? "error" : ageMin > warnMin ? "warn" : "ok";
+        ageMin === null
+          ? "error"
+          : errCount === 0
+            ? ageMin > idleMin ? "warn" : "ok"
+            : ageMin > errMin ? "error" : ageMin > warnMin ? "warn" : "ok";
       const errStatus: CheckStatus = errCount > 3 ? "error" : errCount >= 1 ? "warn" : "ok";
       const status = worst(ageStatus, errStatus);
 
