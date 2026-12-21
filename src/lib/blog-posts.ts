@@ -1022,6 +1022,64 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: "gui-qua-tet-2027-truoc-ngay-nao-de-kip-den-tay-nguoi-than-chau-au-anh",
+    title:
+      "Gửi quà Tết 2027 cho người thân ở Đức, Anh, Pháp...: nên gửi trước ngày nào để kịp đến tay trước Tết?",
+    metaTitle:
+      "Gửi quà Tết 2027 đi châu Âu, Anh trước ngày nào để kịp? | Falco Express",
+    metaDescription:
+      "Tết Nguyên Đán 2027 rơi vào thứ Bảy 6/2/2027. Mùa cao điểm cuối năm khiến hàng gửi đi Đức, Anh, Pháp, Hà Lan, Séc, Ba Lan dễ chậm hơn bình thường — xem vì sao nên gửi sớm và cần chuẩn bị gì trước khi gửi quà Tết cho người thân.",
+    excerpt:
+      "Tết Nguyên Đán 2027 là thứ Bảy 6/2/2027 — chưa đến 7 tuần nữa. Đây cũng là lúc nhiều tuyến vận chuyển quốc tế bước vào cao điểm cuối năm, dễ chậm hơn ngày thường. Gửi quà Tết cho người thân ở châu Âu, Anh thì nên bắt đầu chuẩn bị và gửi từ khi nào?",
+    publishedAt: "2026-12-21",
+    content: [
+      {
+        type: "p",
+        text: "Tết Nguyên Đán 2027 (năm Đinh Mùi) rơi vào thứ Bảy, ngày 6/2/2027 — tính từ hôm nay chỉ còn chưa đầy 7 tuần. Nếu bạn đang định gửi quà Tết, bánh mứt, đặc sản hay đồ dùng cho người thân, du học sinh đang sống ở Đức, Pháp, Hà Lan, Séc, Ba Lan hay Anh, đây là thời điểm nên bắt đầu nghĩ đến việc gửi sớm — không phải vì Falco \"hối\" bạn đặt dịch vụ, mà vì khoảng thời gian cuối năm dương lịch trùng với Giáng sinh, Năm mới và Tết là giai đoạn các tuyến vận chuyển quốc tế thường xuyên quá tải nhất trong năm.",
+      },
+      {
+        type: "h2",
+        text: "Vì sao cuối năm là giai đoạn dễ chậm trễ hơn bình thường?",
+      },
+      {
+        type: "p",
+        text: "Đây không phải chuyện riêng của tuyến Việt Nam đi châu Âu. Theo hướng dẫn mùa cao điểm của DHL (dhl.com, cập nhật cho mùa lễ cuối năm), khối lượng bưu kiện tăng vọt vào giai đoạn Giáng sinh – Năm mới khiến khâu phân loại (sorting) tại các kho trung chuyển quốc tế chậm hơn, hải quan ở nhiều nước cũng tăng cường kiểm tra trong giai đoạn cao điểm — đặc biệt với các mặt hàng thường bị soi kỹ như điện tử, mỹ phẩm, hàng có giá trị cao. DHL khuyến nghị nên gửi hàng trước thời điểm cao điểm ít nhất 2 tuần, và với các tuyến có hải quan phức tạp hơn hoặc dễ gặp gián đoạn do thời tiết (trong đó có châu Âu), nên chủ động gửi sớm hơn nữa. Với tuyến Việt Nam đi châu Âu/Anh, giai đoạn này còn cộng dồn thêm nhu cầu gửi quà Tết của riêng cộng đồng người Việt — nên lượng hàng gửi đi thực tế càng dồn vào một khoảng thời gian ngắn hơn.",
+      },
+      {
+        type: "h2",
+        text: "Vậy nên gửi trước ngày nào?",
+      },
+      {
+        type: "p",
+        text: "Chúng tôi không đưa ra một mốc ngày cụ thể chung cho tất cả các trường hợp, vì thời gian vận chuyển thực tế phụ thuộc vào tuyến (Đức, Anh, Pháp, Hà Lan, Séc hay Ba Lan), loại hàng, và thời điểm thông quan tại từng thời gian — mỗi lô hàng một khác, nên để chính xác nhất, bạn nên liên hệ Falco Express qua Zalo hoặc hotline để được tư vấn mốc thời gian cụ thể cho tuyến và loại hàng của mình. Nguyên tắc chung mà bạn có thể áp dụng ngay: nếu muốn quà chắc chắn đến tay người thân trước Tết (6/2/2027), nên hoàn tất đóng gói và gửi hàng càng sớm càng tốt trong tháng 1/2027, thay vì đợi đến sát những tuần cuối trước Tết — đây cũng là giai đoạn nhiều dịch vụ vận chuyển (không riêng Falco) thường thông báo ngừng nhận đơn \"đảm bảo kịp Tết\" sớm hơn dự kiến của nhiều người do lượng đơn dồn về cùng lúc.",
+      },
+      {
+        type: "h2",
+        text: "Gửi quà Tết — nhớ lại 2 điều đã từng gây nhầm lẫn mùa Tết trước",
+      },
+      {
+        type: "list",
+        items: [
+          "Quà biếu cá nhân cho người thân vẫn được miễn thuế như bình thường (45 EUR với Đức/Pháp/Hà Lan/Séc/Ba Lan, 39 GBP với Anh) — không bị ảnh hưởng bởi quy định EU bỏ miễn thuế 150 EUR (quy định đó chỉ áp dụng cho hàng mua bán online, không áp dụng quà tặng cá nhân)",
+          "Không phải thực phẩm Tết nào cũng gửi được — thịt, sữa tươi, trứng hầu như không được phép gửi vào EU/Anh; bánh kẹo, trà, mứt khô đóng gói sẵn thường gửi được nhưng nên kiểm tra lại từng loại cụ thể trước khi đóng gói",
+          "Khai đúng mục đích \"quà tặng cá nhân / gift, non-commercial\" trên tờ khai hải quan, khai đúng giá trị thật — tránh khai thấp hơn để né thuế, vì hải quan có quyền kiểm tra lại và điều này chỉ khiến hàng bị giữ lâu hơn đúng vào mùa cao điểm",
+        ],
+      },
+      {
+        type: "note",
+        text: "Nguồn tham khảo: dhl.com (hướng dẫn mùa cao điểm cuối năm của DHL), và các bài viết trước của Falco Express về quy định miễn thuế quà tặng cá nhân và danh mục thực phẩm được/không được gửi. Thời gian vận chuyển thực tế theo từng tuyến có thể thay đổi theo mùa vụ và tình hình hải quan — đây là thông tin tham khảo chung, không phải cam kết thời gian giao hàng cụ thể.",
+      },
+      {
+        type: "h2",
+        text: "Falco Express đồng hành cùng bạn gửi quà Tết cho người thân",
+      },
+      {
+        type: "p",
+        text: "Nếu bạn đang phân vân không biết nên gửi quà Tết từ lúc nào để chắc chắn kịp đến tay người thân ở Đức, Anh, Pháp, Hà Lan, Séc hay Ba Lan, hãy nhắn Zalo hoặc gọi hotline Falco Express ngay từ bây giờ — chúng tôi sẽ tư vấn mốc thời gian phù hợp theo đúng tuyến và loại hàng bạn muốn gửi, để bạn chủ động chuẩn bị, không phải gửi gấp vào phút chót.",
+      },
+    ],
+  },
 ];
 
 export function getBlogPost(slug: string) {
