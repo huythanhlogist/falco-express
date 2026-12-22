@@ -1,0 +1,201 @@
+/* Concept mới (cùng trang chủ) cho các trang con công khai: dịch vụ, giới thiệu,
+   liên hệ, blog, tra cứu, trang tuyến. Mọi luật nằm trong .fsub (vùng <main>) và
+   .fsub-chrome (header/footer). Không đụng admin/FWD (vẫn dùng .lp-theme). */
+.fsub,
+.fsub-chrome {
+  font-family: "Falco Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+  color: #0b1f4b;
+}
+.fsub {
+  background: #fbf8f1;
+}
+.fsub h1,
+.fsub h2,
+.fsub h3,
+.fsub h4 {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.fsub p {
+  text-wrap: pretty;
+}
+.fsub .text-falco-navy,
+.fsub .text-navy-900,
+.fsub .text-navy-800 {
+  color: #0b1f4b;
+}
+.fsub .text-falco-accent,
+.fsub .text-flame-500,
+.fsub .text-flame-600,
+.fsub .text-flame-700 {
+  color: #c62a08;
+}
+.fsub .text-flame-400 {
+  color: #ff9a2e;
+}
+.fsub .bg-falco-accent,
+.fsub .bg-flame-500,
+.fsub .bg-flame-600,
+.fsub .bg-falco-gradient,
+.fsub .bg-falco-gradient-diag {
+  background-image: none;
+  background-color: #c62a08;
+}
+.fsub .bg-flame-50,
+.fsub .bg-flame-100 {
+  background-color: #fdeee8;
+}
+.fsub .bg-navy-gradient,
+.fsub .bg-falco-navy {
+  background-image: none;
+  background-color: #0a1536;
+}
+.fsub .bg-white {
+  background-color: #fffdf8;
+}
+.fsub .bg-falco-surface,
+.fsub .bg-mist {
+  background-color: #f4f1ec;
+}
+.fsub .bg-clip-text {
+  background-image: none;
+  color: #c62a08;
+  -webkit-text-fill-color: currentColor;
+}
+.fsub div[style*="radial-gradient"] {
+  display: none;
+}
+.fsub .section {
+  padding-top: 3.5rem;
+  padding-bottom: 3.5rem;
+}
+@media (min-width: 1024px) {
+  .fsub .section {
+    padding-top: 6rem;
+    padding-bottom: 6rem;
+  }
+}
+.fsub .section.pt-0 {
+  padding-top: 0;
+}
+.fsub .eyebrow {
+  background: none;
+  padding: 0;
+  color: #c62a08;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+/* Nút: bo tròn hẳn, chữ đậm, như trang chủ */
+.fsub .btn,
+.fsub .btn-primary,
+.fsub .btn-outline,
+.fsub .btn-ghost-light {
+  border-radius: 99px;
+  min-height: 48px;
+  padding: 0.7rem 1.6rem;
+  font-weight: 700;
+  box-shadow: none;
+}
+.fsub .btn-primary {
+  background: #c62a08;
+  color: #fff;
+  filter: none;
+}
+.fsub .btn-primary:hover {
+  background: #8f1d03;
+}
+.fsub .btn-outline {
+  border: 2px solid #0b1f4b;
+  background: transparent;
+  color: #0b1f4b;
+}
+.fsub .btn-outline:hover {
+  background: #0b1f4b;
+  color: #fff;
+}
+.fsub .btn-ghost-light {
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  background: transparent;
+  backdrop-filter: none;
+}
+/* Thẻ: bo 20px, viền mảnh, bóng nhẹ */
+.fsub .card {
+  border-radius: 20px;
+  border: 1px solid #ece4d3;
+  background: #fffdf8;
+  box-shadow: 0 2px 10px rgba(11, 31, 75, 0.05);
+}
+.fsub .card:hover {
+  box-shadow: 0 14px 36px rgba(11, 31, 75, 0.12);
+}
+.fsub .shadow-brand,
+.fsub .shadow-card {
+  box-shadow: 0 2px 10px rgba(11, 31, 75, 0.06);
+}
+/* Ô nhập */
+.fsub input,
+.fsub textarea,
+.fsub select {
+  font-family: inherit;
+  font-size: 18px;
+  border-radius: 12px;
+  background-color: #fffdf8;
+}
+.fsub input:focus,
+.fsub textarea:focus,
+.fsub select:focus {
+  outline: 2px solid #c62a08;
+  outline-offset: 1px;
+}
+.fsub .keep-round {
+  border-radius: 9999px !important;
+}
+/* Bài blog / nội dung dài */
+.fsub .prose {
+  font-size: 19px;
+  line-height: 1.65;
+}
+.fsub .prose a {
+  color: #c62a08;
+}
+/* Thẻ có nền màu riêng (vd khối Sứ mệnh nền navy) không bị .card ghi đè thành màu kem */
+.fsub .card.bg-navy-gradient,
+.fsub .card.bg-falco-navy {
+  background: #0a1536;
+  border-color: #0a1536;
+  color: #fff;
+}
+.fsub .card.bg-falco-gradient,
+.fsub .card.bg-falco-gradient-diag,
+.fsub .card.bg-falco-accent {
+  background: #c62a08;
+  border-color: #c62a08;
+}
+/* Alegreya Sans nhỏ chữ hơn Plus Jakarta cùng cỡ: nâng các cỡ chữ nhỏ cho dễ đọc */
+.fsub .text-xs {
+  font-size: 0.9375rem;
+}
+.fsub .text-sm,
+.fsub .text-\[13px\],
+.fsub .text-\[14px\] {
+  font-size: 1.0625rem;
+}
+.fsub .text-\[15px\],
+.fsub .text-base {
+  font-size: 1.1875rem;
+}
+.fsub .text-lg {
+  font-size: 1.375rem;
+}
+.fsub .lp-btn {
+  border-radius: 99px;
+}
+.fsub .lp-btn-accent,
+.fsub .lp-btn-navy,
+.fsub .lp-btn-white {
+  border-radius: 99px;
+}

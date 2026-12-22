@@ -1,25 +1,17 @@
 import Link from "next/link";
-import Image from "next/image";
 import { BRANCHES, COUNTRY_ROUTES, NAV_LINKS, SITE } from "@/lib/constants";
 
 export default function Footer() {
   return (
-    <footer className="bg-falco-navy text-sm text-[#c3cbda]">
+    <footer className="fsub-chrome bg-[#0a1536] text-[17px] text-[#d5dcf0]">
       <div className="lp-container grid gap-9 pb-9 pt-14 sm:grid-cols-2 lg:grid-cols-[1.2fr_0.8fr_0.9fr_1.4fr]">
         <div>
-          <div className="inline-block bg-white px-3 py-2">
-            <Image
-              src="/images/landing/logo-falco.png"
-              alt={`${SITE.fullName} logo`}
-              width={687}
-              height={522}
-              className="h-12 w-auto"
-            />
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/landing-v2/logo-trang.webp" alt={SITE.fullName} className="h-24 w-auto" />
           <p className="mt-3.5 max-w-xs">
             Gửi hàng, thực phẩm và quà từ Việt Nam sang Châu Âu &amp; Anh cho người Việt xa xứ.
           </p>
-          <p className="mt-3 font-semibold text-falco-accent-soft">{SITE.tagline}</p>
+          <p className="mt-3 font-semibold text-[#ff9a2e]">{SITE.tagline}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-6 sm:contents">
@@ -74,7 +66,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-falco-navy-line px-4 py-[18px] text-center text-[13px] text-[#98a3b8]">
+      <div className="border-t border-white/10 px-4 py-[18px] text-center text-[15px] text-[#9aa6c4]">
         © {new Date().getFullYear()} {SITE.fullName}. Bảo lưu mọi quyền.
       </div>
     </footer>

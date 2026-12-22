@@ -1,7 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import TopBar from "@/components/TopBar";
+import "@/components/landing-v2/fonts.css";
+import "@/components/landing-v2/sub-theme.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import FloatingHotlineButton from "@/components/FloatingHotlineButton";
@@ -21,8 +22,8 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
   // .lp-theme (góc vuông, màu đặc), giữ bóng đổ cho popup/modal (lp-theme-admin).
   if (isBareLayout) return <div className="lp-theme lp-theme-admin min-h-screen">{children}</div>;
 
-  // Trang chủ mới (landing-v2) có header/chân trang riêng và không dùng .lp-theme
-  // (.lp-theme ép góc vuông). JSON-LD, nút gọi, thanh liên hệ, Zalo vẫn giữ.
+  // Trang chủ mới (landing-v2) có header/chân trang riêng. Các trang con dùng .fsub
+  // (concept mới: font Falco Sans, nền kem, bo tròn). JSON-LD, nút gọi, thanh liên hệ, Zalo vẫn giữ.
   const isHome = pathname === "/";
 
   return (
@@ -34,9 +35,8 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
       >
         Bỏ qua, đến nội dung chính
       </a>
-      {!isHome && <TopBar />}
       {!isHome && <Header />}
-      <main id="main" className={isHome ? "flex-1" : "lp-theme flex-1"}>
+      <main id="main" className={isHome ? "flex-1" : "fsub flex-1"}>
         {children}
       </main>
       {!isHome && <Footer />}
