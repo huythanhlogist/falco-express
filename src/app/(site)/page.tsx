@@ -1,15 +1,7 @@
 import type { Metadata } from "next";
-import Hero from "@/components/landing/Hero";
-import TrackingStats from "@/components/landing/TrackingStats";
-import ServicesSection from "@/components/landing/ServicesSection";
-import RoutesSection from "@/components/landing/RoutesSection";
-import TrustSection from "@/components/landing/TrustSection";
-import ProcessSection from "@/components/landing/ProcessSection";
-import BlogSection from "@/components/landing/BlogSection";
-import CtaBand from "@/components/landing/CtaBand";
-import FaqBranches from "@/components/landing/FaqBranches";
 import { SITE } from "@/lib/constants";
-import { LANDING_FAQS } from "@/lib/landing-content";
+import HomeLanding from "@/components/landing-v2/HomeLanding";
+import { HOME_FAQS } from "@/components/landing-v2/faqs";
 import { resolveMetadataOverride } from "@/lib/seo";
 
 export const revalidate = 300;
@@ -28,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const FAQ_JSON_LD = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: LANDING_FAQS.map((faq) => ({
+  mainEntity: HOME_FAQS.map((faq) => ({
     "@type": "Question",
     name: faq.question,
     acceptedAnswer: { "@type": "Answer", text: faq.answer },
@@ -42,15 +34,7 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
       />
-      <Hero />
-      <TrackingStats />
-      <ServicesSection />
-      <RoutesSection />
-      <TrustSection />
-      <ProcessSection />
-      <BlogSection />
-      <CtaBand />
-      <FaqBranches />
+      <HomeLanding />
     </>
   );
 }

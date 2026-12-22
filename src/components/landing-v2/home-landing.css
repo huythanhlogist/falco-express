@@ -1,0 +1,520 @@
+@font-face {
+  font-family: "Falco Sans";
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/falco/alegreya-sans-latin-400-normal.woff2) format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: "Falco Sans";
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/falco/alegreya-sans-vietnamese-400-normal.woff2) format("woff2");
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "Falco Sans";
+  font-weight: 500;
+  font-display: swap;
+  src: url(/fonts/falco/alegreya-sans-latin-500-normal.woff2) format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: "Falco Sans";
+  font-weight: 500;
+  font-display: swap;
+  src: url(/fonts/falco/alegreya-sans-vietnamese-500-normal.woff2) format("woff2");
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "Falco Sans";
+  font-weight: 700;
+  font-display: swap;
+  src: url(/fonts/falco/alegreya-sans-latin-700-normal.woff2) format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: "Falco Sans";
+  font-weight: 700;
+  font-display: swap;
+  src: url(/fonts/falco/alegreya-sans-vietnamese-700-normal.woff2) format("woff2");
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "Falco Sans";
+  font-weight: 800;
+  font-display: swap;
+  src: url(/fonts/falco/alegreya-sans-latin-800-normal.woff2) format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: "Falco Sans";
+  font-weight: 800;
+  font-display: swap;
+  src: url(/fonts/falco/alegreya-sans-vietnamese-800-normal.woff2) format("woff2");
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "Patrick Hand";
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/falco/patrick-hand-latin-400-normal.woff2) format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: "Patrick Hand";
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/falco/patrick-hand-vietnamese-400-normal.woff2) format("woff2");
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301,
+    U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* Trang chủ mới của Falco. Mọi luật đều nằm trong .flp để không ảnh hưởng trang khác. */
+.flp *,
+.flp *::before,
+.flp *::after {
+  box-sizing: content-box;
+}
+.flp p {
+  margin: 1em 0;
+}
+.flp h1,
+.flp h2,
+.flp h3 {
+  font-weight: 800;
+}
+.flp img {
+  max-width: none;
+}
+.flp h1,
+.flp h2,
+.flp h3 {
+  text-wrap: balance;
+}
+.flp p,
+.flp .dap,
+.flp .hoi,
+.flp .tay {
+  text-wrap: pretty;
+}
+.flp a {
+  color: #c62a08;
+}
+.flp a:hover {
+  color: #8f1d03;
+}
+.flp .wrap {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding-left: clamp(20px, 3vw, 40px);
+  padding-right: clamp(20px, 3vw, 40px);
+  box-sizing: border-box;
+}
+.flp .phu {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.flp .nut {
+  display: inline-block;
+  border-radius: 99px;
+  font-weight: 700;
+  text-decoration: none;
+  text-align: center;
+  box-sizing: border-box;
+}
+.flp .lop {
+  transition: transform 0.35s ease-out;
+}
+.flp .fld {
+  width: 100%;
+  height: 50px;
+  border: 0;
+  border-bottom: 2px solid #0b1f4b;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  font:
+    800 29px "Falco Sans",
+    sans-serif;
+  color: #0b1f4b;
+  box-sizing: border-box;
+}
+.flp .fld::placeholder {
+  color: #5b6582;
+  font-weight: 400;
+  opacity: 1;
+}
+.flp .hang {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 36px clamp(14px, 2.2vw, 32px);
+}
+.flp .cs {
+  color: #0b1f4b;
+  text-decoration: none;
+  text-align: center;
+  display: block;
+}
+.flp .cs:hover {
+  color: #c62a08;
+}
+.flp .vien {
+  display: block;
+  aspect-ratio: 0.7;
+  padding: 10%;
+  border-radius: 48%/35%;
+  background: linear-gradient(150deg, #fff 10%, #d9d6d1 55%, #f6f4f1);
+  box-shadow:
+    0 22px 34px -12px rgba(38, 34, 48, 0.38),
+    0 2px 3px rgba(38, 34, 48, 0.25),
+    inset 0 2px 2px #fff,
+    inset 0 -3px 6px rgba(60, 50, 50, 0.22);
+  box-sizing: border-box;
+  margin-bottom: 18px;
+}
+.flp .kinh {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 47%/34%;
+  box-shadow:
+    0 0 0 4px #77716c,
+    0 0 0 7px #c9c5bf;
+  isolation: isolate;
+  transform: translateZ(0);
+}
+.flp .kinh img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s;
+}
+.flp .cs:hover .kinh img {
+  transform: scale(1.07);
+}
+.flp .rem {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 25%;
+  background: linear-gradient(#dedad4, #f4f1ec 82%, #c4bfb8);
+  box-shadow: 0 5px 9px rgba(0, 0, 0, 0.45);
+  transition: transform 0.5s;
+}
+.flp .cs:hover .rem {
+  transform: translateY(-78%);
+}
+.flp .loa {
+  position: absolute;
+  inset: 0;
+  border-radius: 47%/34%;
+  box-shadow:
+    inset 0 12px 20px rgba(0, 0, 0, 0.6),
+    inset 0 -5px 10px rgba(255, 255, 255, 0.25);
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.3) 8%, transparent 30%);
+}
+.flp .cs strong {
+  display: block;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.flp .nho {
+  font-size: 18px;
+  color: #4a4650;
+}
+.flp .anh {
+  display: block;
+  object-fit: cover;
+  border: 12px solid #fbf8f1;
+  box-sizing: border-box;
+  box-shadow:
+    0 26px 34px -10px rgba(10, 4, 0, 0.65),
+    0 3px 5px rgba(10, 4, 0, 0.5);
+}
+.flp .tay {
+  font-family: "Patrick Hand", cursive;
+  color: #183a8c;
+  font-size: 28px;
+  line-height: 1.28;
+}
+.flp .doi {
+  position: relative;
+  height: clamp(560px, 52vw, 760px);
+  overflow: hidden;
+  background: #0a1536;
+}
+.flp .nua {
+  position: absolute;
+  inset: 0;
+}
+.flp .nua p,
+.flp .nua h2,
+.flp .nua h3 {
+  margin: 0;
+}
+.flp .phai {
+  clip-path: polygon(
+    47% 0%,
+    47.92% 6.25%,
+    48.89% 12.5%,
+    49.88% 18.75%,
+    50.87% 25%,
+    51.84% 31.25%,
+    52.77% 37.5%,
+    53.64% 43.75%,
+    54.44% 50%,
+    55.16% 56.25%,
+    55.81% 62.5%,
+    56.38% 68.75%,
+    56.89% 75%,
+    57.34% 81.25%,
+    57.75% 87.5%,
+    58.15% 93.75%,
+    58.55% 100%,
+    100% 100%,
+    100% 0%
+  );
+}
+.flp .v1 {
+  clip-path: polygon(
+    47% 0%,
+    47.92% 6.25%,
+    48.89% 12.5%,
+    49.88% 18.75%,
+    50.87% 25%,
+    51.84% 31.25%,
+    52.77% 37.5%,
+    53.64% 43.75%,
+    54.44% 50%,
+    55.16% 56.25%,
+    55.81% 62.5%,
+    56.38% 68.75%,
+    56.89% 75%,
+    57.34% 81.25%,
+    57.75% 87.5%,
+    58.15% 93.75%,
+    58.55% 100%,
+    55.66% 100%,
+    55.43% 93.75%,
+    55.2% 87.5%,
+    54.96% 81.25%,
+    54.68% 75%,
+    54.34% 68.75%,
+    53.94% 62.5%,
+    53.46% 56.25%,
+    52.91% 50%,
+    52.28% 43.75%,
+    51.58% 37.5%,
+    50.82% 31.25%,
+    50.02% 25%,
+    49.2% 18.75%,
+    48.38% 12.5%,
+    47.58% 6.25%,
+    46.83% 0%
+  );
+  background: #ff9a2e;
+}
+.flp .v2 {
+  clip-path: polygon(
+    46.45% 0%,
+    47.14% 6.25%,
+    47.87% 12.5%,
+    48.64% 18.75%,
+    49.4% 25%,
+    50.14% 31.25%,
+    50.84% 37.5%,
+    51.48% 43.75%,
+    52.05% 50%,
+    52.54% 56.25%,
+    52.96% 62.5%,
+    53.3% 68.75%,
+    53.58% 75%,
+    53.8% 81.25%,
+    53.98% 87.5%,
+    54.14% 93.75%,
+    54.31% 100%,
+    52.1% 100%,
+    52.06% 93.75%,
+    52.03% 87.5%,
+    51.98% 81.25%,
+    51.89% 75%,
+    51.74% 68.75%,
+    51.53% 62.5%,
+    51.24% 56.25%,
+    50.88% 50%,
+    50.44% 43.75%,
+    49.93% 37.5%,
+    49.36% 31.25%,
+    48.75% 25%,
+    48.12% 18.75%,
+    47.48% 12.5%,
+    46.88% 6.25%,
+    46.32% 0%
+  );
+  background: #e8420e;
+}
+.flp .v3 {
+  clip-path: polygon(
+    45.99% 0%,
+    46.49% 6.25%,
+    47.04% 12.5%,
+    47.61% 18.75%,
+    48.18% 25%,
+    48.73% 31.25%,
+    49.24% 37.5%,
+    49.69% 43.75%,
+    50.07% 50%,
+    50.38% 56.25%,
+    50.6% 62.5%,
+    50.75% 68.75%,
+    50.84% 75%,
+    50.87% 81.25%,
+    50.86% 87.5%,
+    50.84% 93.75%,
+    50.82% 100%,
+    49.29% 100%,
+    49.4% 93.75%,
+    49.51% 87.5%,
+    49.61% 81.25%,
+    49.67% 75%,
+    49.67% 68.75%,
+    49.61% 62.5%,
+    49.48% 56.25%,
+    49.26% 50%,
+    48.97% 43.75%,
+    48.61% 37.5%,
+    48.19% 31.25%,
+    47.73% 25%,
+    47.25% 18.75%,
+    46.77% 12.5%,
+    46.31% 6.25%,
+    45.9% 0%
+  );
+  background: #c62a08;
+}
+.flp .vet {
+  position: absolute;
+  inset: 0;
+}
+.flp .hoi {
+  align-self: flex-end;
+  background: #ff9a2e;
+  color: #1b1030;
+  font-weight: 700;
+  border-radius: 22px 22px 4px 22px;
+  padding: 12px 20px;
+  max-width: 86%;
+  box-sizing: border-box;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+.flp .dap {
+  align-self: flex-start;
+  background: #fbf8f1;
+  color: #14203f;
+  border-radius: 22px 22px 22px 4px;
+  padding: 14px 20px;
+  max-width: 90%;
+  margin: 0 0 18px;
+  box-sizing: border-box;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+.flp .hero {
+  height: clamp(820px, 66vw, 980px);
+}
+.flp .bong {
+  left: 0;
+  top: -6%;
+  width: 100%;
+  height: 100%;
+}
+.flp .bay {
+  right: -2.5%;
+  bottom: 9%;
+  width: min(57%, 880px);
+}
+@media (max-width: 760px) {
+  .flp .may {
+    transform: translateY(110px);
+  }
+  .flp .hero {
+    height: 1010px;
+  }
+  .flp .bay {
+    right: -9%;
+    bottom: 10%;
+    width: 116%;
+  }
+  .flp .bong {
+    left: -20%;
+    top: 38%;
+    width: 120%;
+    height: 54%;
+  }
+  .flp .hang {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 34px 36px;
+  }
+  .flp .doi {
+    height: auto;
+  }
+  .flp .nua {
+    position: relative;
+    min-height: 480px;
+    display: flex;
+  }
+  .flp .phai {
+    clip-path: none;
+  }
+  .flp .vet {
+    display: none;
+  }
+  .flp .chu {
+    position: relative !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: auto !important;
+    align-self: flex-end;
+    padding: 0 20px 30px !important;
+  }
+  .flp .tren {
+    top: 0 !important;
+    align-self: flex-start;
+    padding: 36px 20px !important;
+  }
+  .flp .xe {
+    border: 0 !important;
+    border-top: 3px dashed #c9b48e !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flp .lop,
+  .flp .rem,
+  .flp .kinh img {
+    transition: none;
+  }
+}

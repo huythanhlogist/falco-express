@@ -21,6 +21,10 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
   // .lp-theme (góc vuông, màu đặc), giữ bóng đổ cho popup/modal (lp-theme-admin).
   if (isBareLayout) return <div className="lp-theme lp-theme-admin min-h-screen">{children}</div>;
 
+  // Trang chủ mới (landing-v2) có header/chân trang riêng và không dùng .lp-theme
+  // (.lp-theme ép góc vuông). JSON-LD, nút gọi, thanh liên hệ, Zalo vẫn giữ.
+  const isHome = pathname === "/";
+
   return (
     <>
       {jsonLd}
@@ -30,12 +34,12 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
       >
         Bỏ qua, đến nội dung chính
       </a>
-      <TopBar />
-      <Header />
-      <main id="main" className="lp-theme flex-1">
+      {!isHome && <TopBar />}
+      {!isHome && <Header />}
+      <main id="main" className={isHome ? "flex-1" : "lp-theme flex-1"}>
         {children}
       </main>
-      <Footer />
+      {!isHome && <Footer />}
       {/* chừa chỗ cho thanh liên hệ dính đáy trên mobile để không che chân trang */}
       <div className="h-14 md:hidden" aria-hidden />
       <FloatingHotlineButton />
